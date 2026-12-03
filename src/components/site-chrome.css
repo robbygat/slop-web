@@ -242,25 +242,31 @@ html:has(.is-playing),body:has(.is-playing){overflow:hidden;scrollbar-gutter:aut
   .mobile-dock .nav-item.active{background:var(--mint);color:var(--accent-ink);font-weight:650}
   .mobile-dock.is-feed .nav-item.active{background:rgba(191,224,250,.14);color:#ffffff}
 
-  /* Centered Iconic Slop Logo Play Tab */
+  /* Centered Transparent Backgroundless Slop Logo (matches slop-mobile slop_bottom_nav.dart) */
   .mobile-dock .nav-item.nav-feed{
-    background:linear-gradient(145deg,#001e4c 0%,#143f7a 100%);
-    color:#c5f564;
-    border:1px solid rgba(197,245,100,.42);
-    border-radius:16px;
+    background:transparent;
+    color:var(--soft);
+    border:0;
+    border-radius:12px;
     min-height:52px;
-    box-shadow:0 6px 20px rgba(0,30,76,.36);
+    box-shadow:none;
   }
-  .mobile-dock .nav-item.nav-feed .nav-icon>svg{width:22px;height:22px;color:#c5f564}
-  .mobile-dock .nav-item.nav-feed .nav-label{color:#ffffff;font-weight:700}
+  .mobile-dock.is-feed .nav-item.nav-feed{color:rgba(218,236,255,.82)}
+  .mobile-dock .nav-item.nav-feed .nav-icon{width:28px;height:26px}
+  .mobile-dock .nav-item.nav-feed .nav-icon>svg{width:26px;height:26px;transition:transform 150ms cubic-bezier(.2,.9,.3,1),color 150ms ease}
+  .mobile-dock .nav-item.nav-feed .nav-label{font-weight:650}
+  .mobile-dock .nav-item.nav-feed:active .nav-icon>svg{transform:scale(1.12);color:#2e6ec0}
   .mobile-dock .nav-item.nav-feed.active{
-    background:#c5f564;
-    color:#001e4c;
-    border-color:#c5f564;
-    box-shadow:0 6px 22px rgba(197,245,100,.34);
+    background:transparent;
+    color:#2e6ec0;
+    box-shadow:none;
   }
   .mobile-dock .nav-item.nav-feed.active .nav-icon>svg,
-  .mobile-dock .nav-item.nav-feed.active .nav-label{color:#001e4c}
+  .mobile-dock .nav-item.nav-feed.active .nav-label{color:#2e6ec0}
+  .mobile-dock.is-feed .nav-item.nav-feed.active .nav-icon>svg,
+  .mobile-dock.is-feed .nav-item.nav-feed.active .nav-label,
+  :root[data-theme=dark] .mobile-dock .nav-item.nav-feed.active .nav-icon>svg,
+  :root[data-theme=dark] .mobile-dock .nav-item.nav-feed.active .nav-label{color:#61a6e4}
 
   #root .site-footer.compact-footer{padding:18px 14px 16px}
   .compact-footer .footer-main{gap:12px}

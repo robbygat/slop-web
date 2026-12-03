@@ -46,7 +46,8 @@ export default function Play({params,search,term,setSearch}){
   setSelected(null);
   if(location.pathname!=='/'||location.search)history.replaceState(null,'','/');
  },[]);
- const visibleGames=useMemo(()=>genre==='all'||genre==='multiplayer'?games:games.filter(g=>matchesGenre(g,genre)),[games,genre]);
+ const isMultiplayer=genre==='multiplayer';
+ const visibleGames=useMemo(()=>genre==='all'||isMultiplayer?games:games.filter(g=>matchesGenre(g,genre)),[games,genre,isMultiplayer]);
  const playRandom=()=>{
   const source=visibleGames.length?visibleGames:games;
   if(!source.length)return;
@@ -54,24 +55,25 @@ export default function Play({params,search,term,setSearch}){
   const pick=pool[Math.floor(Math.random()*pool.length)]||source[0];
   openGame(pick);
  };
- const readCatalog=useCallback(async(cursor,current)=>{
+ const readCatalog=useCallback(async(cursor,current,pageSize)=>{
   try{
-   const page=genre==='multiplayer'
+   const limit=pageSize||(matchMedia('(max-width:900px)').matches?24:48);
+   const page=isMultiplayer
     ? await loadMultiplayerPage({cursor})
-    : await loadDiscoveryPage({platform,order,search,cursor,limit:matchMedia('(max-width:900px)').matches?24:48});
+    : await loadDiscoveryPage({platform,order,search,cursor,limit});
    if(current!==epoch.current)return;
    if(page.next&&JSON.stringify(page.next)===JSON.stringify(cursor))throw new Error('The catalog stopped advancing. Try loading it again.');
-   setGames(old=>genre==='multiplayer'
+   setGames(old=>isMultiplayer
     ? (cursor?[...old,...page.games.filter(g=>!old.some(o=>o.id===g.id))]:page.games)
     : appendCatalogPage(old,page.games,{mixed:platform==='all'&&!search}));
    setNext(page.next);
   }catch(e){if(current===epoch.current)setError(e);}finally{if(current===epoch.current){pending.current=false;setLoading(false);}}
- },[platform,order,search,genre]);
+ },[platform,order,search,isMultiplayer]);
  useEffect(()=>{const current=++epoch.current;pending.current=true;setLoading(true);setError(null);setGames([]);setNext(null);void readCatalog(null,current);return()=>{epoch.current++;};},[readCatalog,retry]);
  useEffect(()=>{let alive=true;const slug=params.get('game');if(slug)loadGame(slug).then(game=>{if(alive){setSelected(game);setRecent(rememberRecent(game));}}).catch(e=>{if(alive)setError(e);});return()=>{alive=false;};},[params.get('game')]);
- async function loadMore(){if(pending.current||!next)return;pending.current=true;setLoading(true);setError(null);await readCatalog(next,epoch.current);}
- // If a specific genre filter has fewer than 16 matches and more pages exist, fetch one more page automatically.
- useEffect(()=>{if(genre!=='all'&&genre!=='multiplayer'&&visibleGames.length<16&&next&&!loading&&!error&&games.length<160)void loadMore();},[genre,visibleGames.length,next,loading,error,games.length]);
+ async function loadMore(pageSize){if(pending.current||!next)return;pending.current=true;setLoading(true);setError(null);await readCatalog(next,epoch.current,pageSize);}
+ // When filtering by a specific genre, pull remaining games in one larger batch so smaller categories (Racing, Sports) fill immediately.
+ useEffect(()=>{if(genre!=='all'&&!isMultiplayer&&visibleGames.length<20&&next&&!loading&&!error&&games.length<240)void loadMore(180);},[genre,isMultiplayer,visibleGames.length,next,loading,error,games.length]);
  useEffect(()=>{if(!next||loading||error||selected||!continuation.current)return;const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)void loadMore();},{rootMargin:'650px'});observer.observe(continuation.current);return()=>observer.disconnect();},[next,loading,error,selected]);
  const selectedIndex=visibleGames.findIndex(g=>g.id===selected?.id);
  const genreLabel=GAME_GENRES.find(([id])=>id===genre)?.[1]||'All';

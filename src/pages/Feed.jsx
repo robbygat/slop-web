@@ -26,6 +26,14 @@ import {useBrowsePreferences} from '../components/useBrowsePreferences.js';
 import {GameDetail} from './Play.jsx';
 import './feed.css';
 
+function compactScore(value){
+ const n=Number(value);
+ if(!Number.isFinite(n))return '';
+ if(n>=1_000_000)return `${(n/1_000_000).toFixed(1).replace(/\.0$/,'')}M`;
+ if(n>=10_000)return `${(n/1_000).toFixed(1).replace(/\.0$/,'')}K`;
+ return n.toLocaleString();
+}
+
 export default function Feed({onPlayingChange}){
  const {user,requireAuth}=useAuth();
  const {platform,setPlatform,order,setOrder}=useBrowsePreferences();
@@ -45,7 +53,6 @@ export default function Feed({onPlayingChange}){
 
  useEffect(()=>{onPlayingChange?.(!!playingId);return()=>onPlayingChange?.(false);},[playingId,onPlayingChange]);
 
- // Stop inline game cleanly whenever user swipes to another reel.
  useEffect(()=>{
   if(playingId&&active&&playingId!==active){
    void inlinePlayer.current?.flush?.().catch(()=>{});
@@ -107,7 +114,6 @@ export default function Feed({onPlayingChange}){
  useEffect(()=>{if(index>=games.length-4&&hasMore.current&&!pending.current&&!error)void more();},[index,games.length]);
  useEffect(()=>{let current=true;setLikes(new Set());if(user)likedGames().then(rows=>{if(current)setLikes(new Set(rows.map(r=>r.game_id)));}).catch(()=>{});return()=>{current=false;};},[user?.id]);
 
- // Pre-warm the active reel + next reel bundle so Tap-to-Play boots instantly inside the reel!
  useEffect(()=>{
   let current=true;
   const activeIdx=games.findIndex(g=>g.id===active);
@@ -151,9 +157,9 @@ export default function Feed({onPlayingChange}){
   <header className="reels-toolbar">
    <a className="reels-brand" href="/" aria-label="Slop home" title="Slop home"><SlopMark/><span>Slop</span></a>
    <div className="reels-order" role="group" aria-label="Game feed">
-    <button aria-pressed={mode==='popular'} onClick={()=>chooseMode('popular')}>For You</button>
-    <span aria-hidden="true"/>
     <button aria-pressed={mode==='newest'} onClick={()=>chooseMode('newest')}>Newest</button>
+    <span aria-hidden="true"/>
+    <button aria-pressed={mode==='popular'} onClick={()=>chooseMode('popular')}>For You</button>
     <span aria-hidden="true"/>
     <button aria-pressed={mode==='multiplayer'} onClick={()=>chooseMode('multiplayer')}>Multiplayer</button>
    </div>
@@ -168,6 +174,10 @@ export default function Feed({onPlayingChange}){
    {games.map(game=>{
     const live=active===game.id,isPlaying=playingId===game.id&&live,liked=likes.has(game.slug)||likes.has(game.id),holder=leaders[game.slug],wide=gameFormat(game).orientation==='landscape';
     const creator=game.profiles?.username,creatorUrl=profilePath({id:game.owner_id,username:creator});
+    const championUrl=holder?profilePath({id:holder.user_id,username:holder.username}):creatorUrl;
+    const railLook=holder?holder.slop_look:game.profiles?.slop_look;
+    const railName=holder?holder.username:creator;
+    const plays=Number(game.qualified_play_count||game.play_count||0);
     return <article className={`reel ${wide?'reel-wide':''} ${isPlaying?'is-playing-inline':''}`} key={game.id} data-game={game.id} data-title-entrance={live&&!isPlaying&&titleEntrance?.gameId===game.id?titleEntrance.variant:undefined} ref={el=>{if(el)cards.current.set(game.id,el);else cards.current.delete(game.id);}} aria-label={game.name}>
      <div className="reel-stage">
       {isPlaying ? (
@@ -183,17 +193,34 @@ export default function Feed({onPlayingChange}){
         </button>
         <div className="reel-caption">
          <PersistentContinueBadge game={game}/>
-         {creator&&<a className="reel-creator-chip" href={creatorUrl} tabIndex={live?0:-1}><RobotPortrait look={game.profiles?.slop_look} animated={false} alt=""/><span>@{creator}</span></a>}
-         <h2 className="reel-title">{game.name}</h2>
-         <GameCrown holder={holder} live={live&&!selected&&!filters} compact/>
+         <div className="reel-title-row">
+          <h2 className="reel-title">{game.name}</h2>
+          {plays>0&&<span className="reel-plays" aria-label={`${plays} plays`}><Icon name="play" fill="currentColor" size={10}/>{plays.toLocaleString()}</span>}
+         </div>
+         {creator&&<a className="reel-creator-inline" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>}
          {game.description&&<p className="reel-description">{game.description}</p>}
+         {holder?(
+          <a className="reel-crown-plate" href={championUrl} tabIndex={live?0:-1} aria-label={`Crown holder @${holder.username} with ${holder.score.toLocaleString()} points`}>
+           <Icon name="crown" size={15}/>
+           <strong>@{holder.username}</strong>
+           <b>{holder.score.toLocaleString()}</b>
+           <Icon name="chevron" size={14}/>
+          </a>
+         ):holder===null?(
+          <button type="button" className="reel-crown-plate is-open" onClick={()=>startInline(game)} tabIndex={live?0:-1}>
+           <Icon name="crown" size={15}/>
+           <span>No crown yet · Take #1</span>
+          </button>
+         ):null}
         </div>
        </>
       )}
      </div>
      <aside className="reel-side">
-      {creator&&<a className="reel-side-creator" href={creatorUrl} tabIndex={live?0:-1}><RobotPortrait look={game.profiles?.slop_look} animated={false} alt=""/><span><strong>@{creator}</strong><small>Creator</small></span></a>}
-      <h2 className="reel-title">{game.name}</h2>
+      <div className="reel-side-head">
+       <h2 className="reel-title">{game.name}</h2>
+       {(creator||plays>0)&&<div className="reel-side-meta">{creator&&<a className="reel-side-by" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>}{plays>0&&<span className="reel-plays" aria-label={`${plays} plays`}><Icon name="play" fill="currentColor" size={10}/>{plays.toLocaleString()}</span>}</div>}
+      </div>
       <GameCrown holder={holder} live={live&&!selected&&!filters}/>
       {game.description&&<p className="reel-side-description">{game.description}</p>}
       <div className="reel-side-actions">
@@ -202,8 +229,13 @@ export default function Feed({onPlayingChange}){
       </div>
      </aside>
      <div className={`reel-rail ${isPlaying?'is-compact':''}`}>
-      {creator&&<a className="reel-rail-avatar" href={creatorUrl} aria-label={`Open @${creator}`} title={`@${creator}`} tabIndex={live?0:-1}><RobotPortrait look={game.profiles?.slop_look} animated={false} alt=""/></a>}
-      <button className={`reel-start ${isPlaying?'is-active':''}`} onClick={()=>startInline(game)} aria-label={isPlaying?`Stop ${game.name}`:`Play ${game.name}`} tabIndex={live?0:-1}><Icon name={isPlaying?'close':'play'} fill={isPlaying?'none':'currentColor'}/><span>{isPlaying?'Feed':'Play'}</span></button>
+      {railName&&(
+       <a className={`reel-rail-champion ${holder?'has-crown':''}`} href={championUrl} aria-label={holder?`Crown holder @${railName}, ${holder.score.toLocaleString()} points`:`Creator @${railName}`} title={`@${railName}`} tabIndex={live?0:-1}>
+        {holder&&<span className="reel-rail-crown" aria-hidden="true"><Icon name="crown" size={14}/></span>}
+        <span className="reel-rail-avatar"><RobotPortrait look={railLook} animated={false} alt=""/></span>
+        {holder&&<span className="reel-rail-score">{compactScore(holder.score)}</span>}
+       </a>
+      )}
       <button className={liked?'is-liked':''} onClick={()=>toggleLike(game)} disabled={busy} aria-label={liked?'Unlike this game':'Like this game'} tabIndex={live?0:-1}><Icon name="heart" fill={liked?'currentColor':'none'}/><span>{counts[game.slug]?.likes??'Like'}</span></button>
       <button onClick={()=>openComments(game)} aria-label={`Comments for ${game.name}`} tabIndex={live?0:-1}><Icon name="social"/><span>{counts[game.slug]?.comments??'Chat'}</span></button>
       <button onClick={()=>share(game)} aria-label={`Share ${game.name}`} tabIndex={live?0:-1}><Icon name="share"/><span>{shared===game.id?'Copied':'Share'}</span></button>

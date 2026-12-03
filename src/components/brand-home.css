@@ -222,5 +222,5 @@
   .mosaic-play{display:none}
   .feed-jump-btn{display:none}
 }
-@media(max-width:440px){.game-wall{--columns:2;--seam:8px}.layout-wall .game-wall{--columns:3}}
+@media(max-width:440px){.game-wall{--columns:2;--seam:8px}.layout-wall .game-wall{--columns:3}.game-wall .mosaic-tile.is-landscape{grid-column:span 2}.layout-wall .game-wall .mosaic-tile.is-landscape{grid-column:span 3}}
 @media(prefers-reduced-motion:reduce){.mosaic-tile,.game-preview>video,.mosaic-play{transition:none}.mosaic-tile:hover{transform:none}.skeleton-card{animation:none}}
