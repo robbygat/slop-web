@@ -8,7 +8,7 @@ tools/native-character/profile-face-clock.patch -whitespace
 mcp/runtime/creator-v1.js text eol=lf
 mcp/runtime/persistent-v1.js text eol=lf
 mcp/runtime/multiplayer-v1.js text eol=lf
-src/lib/vendor/three-r128.js text eol=lf
+public/game-frame/three-r128.min.js text eol=lf
 # The renderer version hashes these exact generated assets.
 public/native-character/index.html text eol=lf
 public/native-character/flutter_bootstrap.js text eol=lf

@@ -19,7 +19,7 @@ export default function SlopCustomizer({owner,onClose,onSaved}){
    <div className="wardrobe-layout"><div className="wardrobe-preview"><RobotStage look={look}/><p>Drag to turn. Tap for a little joy.</p><span>Same Slop. Every screen.</span></div><div className="wardrobe-options">
     <div className="robot-category-tabs" aria-label="Customize your character">{Object.entries(ROBOT_SLOTS).map(([id,label])=><button key={id} aria-pressed={slot===id} onClick={()=>setSlot(id)}>{label}</button>)}</div>
     <div className="wardrobe-choices">{items.map(item=>{const allowed=canWearRobot(item,inventory,wardrobe.data.look),selected=look?.robot?.[slot]===item.value;return <button key={item.id} disabled={!allowed||busy} aria-pressed={selected} aria-label={`${item.name}${allowed?'':', locked'}`} onClick={()=>setLook(withRobotItem(look,inventory,item))}><RobotPortrait look={withRobotItem(look,inventory,item)} alt=""/><strong>{item.name}</strong><small>{selected?'Wearing':allowed?'In your collection':'Find in the Shop'}</small></button>;})}</div>
-   </div></div><Notice error={error}/><div className="wardrobe-footer"><a href="#/shop" onClick={onClose}>Find your next look ↗</a><Button disabled={busy||!look} onClick={save}>{busy?'Saving your Slop…':'Save my Slop'}</Button></div>
+   </div></div><Notice error={error}/><div className="wardrobe-footer"><a href="/shop" onClick={onClose}>Find your next look ↗</a><Button disabled={busy||!look} onClick={save}>{busy?'Saving your Slop…':'Save my Slop'}</Button></div>
   </>}
  </Modal>;
 }

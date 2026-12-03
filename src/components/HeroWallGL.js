@@ -45,7 +45,7 @@ export function createWallRenderer(canvas,video,wall,{onContextLost,onContextRes
  gl.uniform1f(u('speed'),wall.h/wall.loop);gl.uniform1f(u('colOffset'),wall.colOffset);
  const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
  for(const [k,val] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,val);
- gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([11,17,14]));
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([0,30,76]));
  let fresh=false,hasFrame=false,frameHandle=0,lost=false,disposed=false;
  // Upload only when the decoder presents a new frame (24/s), draw every display frame.
  const rvfc=typeof video.requestVideoFrameCallback==='function';

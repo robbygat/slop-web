@@ -5,6 +5,7 @@ import {publicRead} from '../lib/public-read.js';
 import {crownBoardEntries, filterCrownBoard, rivalChallenge} from '../lib/social-rivals.js';
 import {activityConversation} from '../lib/social-activity-contracts.js';
 import {UUID} from '../lib/contracts.js';
+import {profilePath,SAFE_HANDLE} from '../lib/router.js';
 import {useAuth} from '../auth.jsx';
 import {Button, Loading, Notice, useAsync, Modal} from '../components/ui.jsx';
 import {Icon} from '../components/Icon.jsx';
@@ -18,10 +19,6 @@ import SocialActivity from '../components/SocialActivity.jsx';
 import './social-club.css';
 import {GameCard, GameDetail} from './Play.jsx';
 import {chatInbox,chatMessages,createDirectChat,markChatRead,sendChatMessage} from '../lib/chat.js';
-import HeroScene from '../components/HeroScene.jsx';
-import LiteHeroScene from '../components/LiteHeroScene.jsx';
-import {lightHero} from '../lib/hero-policy.js';
-import '../components/home-hero.css';
 import './social.css';
 import './social-v2.css';
 
@@ -69,8 +66,24 @@ function SocialSpace({params}) {
     return () => {alive = false;};
   }, [user?.id]);
 
-  useEffect(()=>{const id=params?.get('player');if(!id)return;if(!UUID.test(id)){setError(new Error('This player link is not valid.'));return;}let live=true;result(supabase.from('profiles').select(PUBLIC_PROFILE_COLUMNS).eq('id',id).single()).then(value=>{if(live)setPerson(value);}).catch(()=>{if(live)setError(new Error('This profile is unavailable. Try searching for the player.'));});return()=>{live=false;};},[params?.get('player')]);
-  function closeProfile(){setPerson(null);if(params?.has('player'))history.replaceState(null,'','/#/social');}
+  useEffect(()=>{
+    const id=params?.get('player'),wantedHandle=params?.get('handle');
+    if(!id&&!wantedHandle)return;
+    let live=true;
+    if(wantedHandle){
+      if(!SAFE_HANDLE.test(wantedHandle)){setError(new Error('This player link is not valid.'));return;}
+      result(supabase.from('profiles').select(PUBLIC_PROFILE_COLUMNS).ilike('username',wantedHandle).limit(1).maybeSingle())
+        .then(value=>{if(!live)return;if(value)setPerson(value);else setError(new Error(`Could not find @${wantedHandle}. Try searching below.`));})
+        .catch(()=>{if(live)setError(new Error('This profile is unavailable. Try searching for the player.'));});
+      return()=>{live=false;};
+    }
+    if(!UUID.test(id)){setError(new Error('This player link is not valid.'));return;}
+    result(supabase.from('profiles').select(PUBLIC_PROFILE_COLUMNS).eq('id',id).single())
+      .then(value=>{if(live)setPerson(value);})
+      .catch(()=>{if(live)setError(new Error('This profile is unavailable. Try searching for the player.'));});
+    return()=>{live=false;};
+  },[params?.get('player'),params?.get('handle')]);
+  function closeProfile(){setPerson(null);if(location.pathname.startsWith('/@')||params?.has('player')||params?.has('handle'))history.replaceState(null,'','/social');}
 
   async function follow(id) {
     if (pending.current || !requireAuth()) return;
@@ -89,7 +102,7 @@ function SocialSpace({params}) {
     finally {pending.current = false; setBusy(null);}
   }
 
-  function openProfile(next) {setPerson(next);}
+  function openProfile(next) {setPerson(next);const url=profilePath(next);if(url&&url!=='/social'&&location.pathname+location.search!==url)history.replaceState(null,'',url);}
   function openMessages(conversationId=null,target=null) {
     if(!requireAuth())return false;
     setInitialConversationId(UUID.test(conversationId)?conversationId:null);setMessageTarget(target);return true;
@@ -105,9 +118,12 @@ function SocialSpace({params}) {
   }
 
   return <div className="social-club">
-    <header className="social-stage">
-     <div className="social-stage-copy"><h1>Stay connected<br/>with <em>friends.</em></h1><p>Meet through a game. Stay for the rematch.</p><div className="social-stage-actions"><Button icon="share" onClick={()=>{if(requireAuth())setSharing(true);}}>Share your player card</Button><button onClick={()=>openMessages()}><Icon name="social" size={18}/>Messages</button></div></div>
-     <SocialCast paused={!!person||sharing||messageTarget!==undefined||!!rivalGame}/>
+    <header className="social-topbar">
+     <h1>Social</h1>
+     <div className="social-topbar-actions">
+      <Button variant="small" icon="share" onClick={()=>{if(requireAuth())setSharing(true);}}>Share card</Button>
+      <Button variant="small secondary" icon="social" onClick={()=>openMessages()}>Messages</Button>
+     </div>
     </header>
     <div className="social-section-tabs" role="group" aria-label="Social section"><button aria-pressed={section==='rivals'} onClick={()=>setSection('rivals')}><Icon name="crown" size={18}/>Crown board</button><button aria-pressed={section==='activity'} onClick={()=>setSection('activity')}><Icon name="social" size={18}/>Activity{hasActivity&&<span className="social-unread-dot" aria-label="New activity"/>}</button><button aria-pressed={section==='people'} onClick={()=>setSection('people')}><Icon name="user" size={18}/>People</button></div>
     {section==='rivals'&&<CrownBoard user={user} following={following} requireAuth={requireAuth} revision={crownRevision}
@@ -116,8 +132,8 @@ function SocialSpace({params}) {
     <SocialActivity key={user?.id||'guest'} user={user} active={section==='activity'} onUnread={setHasActivity} requireAuth={requireAuth} onProfile={openProfile} onPlay={openActivityGame} onMessages={openMessages} opening={activityOpening} paused={!!person||sharing||messageTarget!==undefined||!!rivalGame}/>
     <Notice error={error}/>
     {section!=='activity'&&<>
-    <div className="social-club-toolbar"><div role="group" aria-label="Players to show"><button aria-pressed={view==='all'} onClick={()=>setView('all')}>Discover</button><button aria-pressed={view==='following'} onClick={()=>{if(requireAuth())setView('following');}}>Following</button></div><label className="social-club-search"><Icon name="search" size={18}/><input aria-label="Search people" placeholder="Find your people" value={term} onChange={event=>setTerm(event.target.value)} autoComplete="off" spellCheck="false"/>{term&&<button aria-label="Clear people search" onClick={()=>setTerm('')}><Icon name="close" size={18}/></button>}</label></div>
-    <div className="social-results-heading"><div><h2>{query.trim()?'Search results':view==='following'?'Your people.':'Find your people.'}</h2>{!query.trim()&&<p>{view==='following'?'Familiar faces, ready for the next round.':'Find a friend, a creator, or your next friendly rival.'}</p>}</div><span role="status">{people.loading?'Finding people…':''}</span></div>
+    <div className="social-club-toolbar"><div role="group" aria-label="Players to show"><button aria-pressed={view==='all'} onClick={()=>setView('all')}>Discover</button><button aria-pressed={view==='following'} onClick={()=>{if(requireAuth())setView('following');}}>Following</button></div><label className="social-club-search"><Icon name="search" size={18}/><input aria-label="Search people" placeholder="Search players" value={term} onChange={event=>setTerm(event.target.value)} autoComplete="off" spellCheck="false"/>{term&&<button aria-label="Clear people search" onClick={()=>setTerm('')}><Icon name="close" size={18}/></button>}</label></div>
+    <div className="social-results-heading"><div><h2>{query.trim()?'Results':view==='following'?'Following':'Players'}</h2></div><span role="status">{people.loading?'Loading…':''}</span></div>
     <Notice error={people.error} onRetry={people.refresh}/>
     {people.loading && !people.data ? <Loading label="Finding people…"/> : !people.error && !visibleList.length ?
       <div className="circle-empty"><Icon name="search" size={30}/><h3>{view==='following'?'Your circle starts here.':'No matching usernames'}</h3><p>{view==='following'?'Follow a player to find them here.':'Try another name.'}</p>{term && <Button variant="secondary small" onClick={() => setTerm('')}>Clear search</Button>}</div> :
@@ -135,15 +151,6 @@ function SocialSpace({params}) {
     {user&&messageTarget!==undefined&&<ChatModal key={`${user.id}:${initialConversationId||messageTarget?.id||'inbox'}`} startPerson={messageTarget} initialConversationId={initialConversationId} currentUser={user} onClose={()=>{setMessageTarget(undefined);setInitialConversationId(null);}}/>}
     {rivalGame&&<GameDetail game={rivalGame} backLabel="Back to Social" onClose={()=>{setRivalGame(null);setCrownRevision(value=>value+1);}}/>}
   </div>;
-}
-
-// The Slop crew wanders the Social cover. The 3D cast falls back to the
-// lightweight orbit on constrained connections or reduced motion.
-function SocialCast({paused}){
- const policy=()=>lightHero({reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,saveData:navigator.connection?.saveData,effectiveType:navigator.connection?.effectiveType});
- const [light,setLight]=useState(policy);
- useEffect(()=>{const motion=matchMedia('(prefers-reduced-motion: reduce)'),connection=navigator.connection;const sync=()=>setLight(policy());motion.addEventListener('change',sync);connection?.addEventListener?.('change',sync);return()=>{motion.removeEventListener('change',sync);connection?.removeEventListener?.('change',sync);};},[]);
- return <div className="hero-stage social-cast">{light?<LiteHeroScene paused={paused}/>:<HeroScene paused={paused}/>}</div>;
 }
 
 function CrownBoard({user, following, requireAuth, revision, paused, onPlay, onProfile}) {
@@ -176,12 +183,10 @@ function CrownBoard({user, following, requireAuth, revision, paused, onPlay, onP
   const visible=filterCrownBoard(entries||[],{scope,following,userId:user?.id});
   const ordered=[...visible.filter(entry=>entry.state==='crowned'),...visible.filter(entry=>entry.state!=='crowned')].slice(0,10);
   return <section className="social-arena" aria-labelledby="social-arena-title">
-    <div className="social-arena-heading"><div><h2 id="social-arena-title">A name. A score.<br/>Your next rival.</h2><p>The newest games on Slop and whoever holds the crown. Jump in and take it.</p></div><div className="social-arena-path" aria-label="How to start a rivalry"><span><b>01</b>Pick a crown</span><Icon name="arrow" size={18}/><span><b>02</b>Beat the score</span><Icon name="arrow" size={18}/><span><b>03</b>Invite a rematch</span></div></div>
     <div className="social-arena-toolbar"><div role="group" aria-label="Crown board players">{[['everyone','Everyone'],['following','Following'],['mine','Your crowns']].map(([id,label])=><button key={id} aria-pressed={scope===id} onClick={()=>{if(id==='everyone'||requireAuth())setScope(id);}}>{label}</button>)}</div><button className="social-arena-refresh" aria-label="Refresh crown board" disabled={loading} onClick={refresh}><Icon name="refresh" size={16}/><span>{loading?'Refreshing…':'Refresh'}</span></button></div>
-    <Notice error={error} onRetry={refresh}/>{error&&entries&&<p className="social-arena-stale">Showing the last crown board we received.</p>}
-    {loading&&!entries?<div className="social-arena-skeleton" role="status" aria-label="Finding crown holders">{[0,1,2].map(id=><div key={id}><span/><i/><i/></div>)}</div>:ordered.length?<div className={`social-rival-grid ${loading?'is-loading':''}`} aria-busy={loading}>{ordered.map(entry=><RivalCard key={entry.game.id} entry={entry} own={entry.holder?.user_id===user?.id} paused={paused} copied={copied===entry.game.id} onCopy={()=>copyChallenge(entry)} onPlay={()=>onPlay(entry.game)} onProfile={()=>onProfile(entry.holder)}/>)}</div>:!error&&<div className="social-arena-empty"><Icon name="crown" size={30}/><h3>{scope==='following'?'Your next rivalry starts with a follow.':scope==='mine'?'Put your name on the board.':'The next game is waiting.'}</h3><p>{scope==='following'?'No one you follow holds a crown in these featured games yet. Explore the board or find your people below.':scope==='mine'?'You don’t hold a crown in these featured games yet. Pick a game and make a run at it.':'Find a game, set a score, and bring a friend.'}</p>{scope==='everyone'?<a className="button secondary" href="#/feed">Find a game<Icon name="arrow" size={16}/></a>:<Button variant="secondary small" onClick={()=>setScope('everyone')}>Explore the crown board<Icon name="arrow" size={16}/></Button>}</div>}
+    <Notice error={error} onRetry={refresh}/>{error&&entries&&<p className="social-arena-stale">Showing last update.</p>}
+    {loading&&!entries?<div className="social-arena-skeleton" role="status" aria-label="Finding crown holders">{[0,1,2].map(id=><div key={id}><span/><i/><i/></div>)}</div>:ordered.length?<div className={`social-rival-grid ${loading?'is-loading':''}`} aria-busy={loading}>{ordered.map(entry=><RivalCard key={entry.game.id} entry={entry} own={entry.holder?.user_id===user?.id} paused={paused} copied={copied===entry.game.id} onCopy={()=>copyChallenge(entry)} onPlay={()=>onPlay(entry.game)} onProfile={()=>onProfile(entry.holder)}/>)}</div>:!error&&<div className="social-arena-empty"><Icon name="crown" size={30}/><h3>{scope==='following'?'No followed crowns yet':scope==='mine'?'No crowns yet':'No crowns yet'}</h3><p>{scope==='following'?'Follow players to track their crowns.':'Play a game to claim first place.'}</p>{scope==='everyone'?<a className="button secondary" href="/play">Play now<Icon name="arrow" size={16}/></a>:<Button variant="secondary small" onClick={()=>setScope('everyone')}>Show all</Button>}</div>}
     <Notice error={copyError}/>
-    {entries?.length>0&&<p className="social-arena-note">Crown holders in the newest mobile games. Scores refresh when you return from a run.</p>}
   </section>;
 }
 
@@ -203,7 +208,7 @@ function PersonRibbon({person, following, busy, own, onFollow, onOpen, animated}
       <span className="player-card-identity"><strong>{personName(person)}</strong><span>{handle(person)}</span></span>
       <span className="player-card-enter" aria-hidden="true"><Icon name="arrow" size={18}/></span>
     </button>
-    <div className="player-card-footer"><p>{person.bio||''}</p>{own?<a href="#/you">Your profile <Icon name="arrow" size={14}/></a>:<button type="button" className={following?'is-following':''} disabled={!!busy} onClick={onFollow} aria-label={`${following?'Unfollow':'Follow'} ${handle(person)}`}><Icon name={following?'check':'plus'} size={16}/>{busy===person.id?'Saving…':following?'Following':'Follow'}</button>}</div>
+    <div className="player-card-footer"><p>{person.bio||''}</p>{own?<a href="/you">Your profile <Icon name="arrow" size={14}/></a>:<button type="button" className={following?'is-following':''} disabled={!!busy} onClick={onFollow} aria-label={`${following?'Unfollow':'Follow'} ${handle(person)}`}><Icon name={following?'check':'plus'} size={16}/>{busy===person.id?'Saving…':following?'Following':'Follow'}</button>}</div>
   </article>;
 }
 
@@ -224,7 +229,7 @@ function PersonProfile({person, following, busy, own, onFollow, onMessage, onClo
   const [selected, setSelected] = useState(null),[sharing,setSharing]=useState(false);
   const profile = details.data || person;
   return <Modal title={handle(profile)} onClose={onClose} className="player-profile-modal">
-    <div className="player-space"><PlayerPass profile={profile} paused={!!selected||sharing} stats={['Games','Followers','Following'].map((label,i)=>[label,stats.data?.[i]])} actions={<>{own?<a className="button" href="#/you" onClick={onClose}>Your profile <Icon name="arrow" size={17}/></a>:<><Button icon={following?'check':'plus'} disabled={!!busy} onClick={onFollow}>{busy===person.id?'Saving…':following?'Following':'Follow player'}</Button><Button variant="secondary" icon="social" onClick={onMessage}>Message</Button></>}<Button variant="secondary" icon="share" onClick={()=>setSharing(true)}>Share card</Button></>}/>
+    <div className="player-space"><PlayerPass profile={profile} paused={!!selected||sharing} stats={['Games','Followers','Following'].map((label,i)=>[label,stats.data?.[i]])} actions={<>{own?<a className="button" href="/you" onClick={onClose}>Your profile <Icon name="arrow" size={17}/></a>:<><Button icon={following?'check':'plus'} disabled={!!busy} onClick={onFollow}>{busy===person.id?'Saving…':following?'Following':'Follow player'}</Button><Button variant="secondary" icon="social" onClick={onMessage}>Message</Button></>}<Button variant="secondary" icon="share" onClick={()=>setSharing(true)}>Share card</Button></>}/>
       <section className="player-space-content"><h2>{own?'Your games.':'Their games.'}</h2><Notice error={details.error} onRetry={details.refresh}/><Notice error={games.error} onRetry={games.refresh}/>
         {games.loading?<Loading label="Loading games…"/>:games.data?.length?<div className="game-grid">{games.data.map(game=><GameCard key={game.id} game={game} onOpen={setSelected} paused={!!selected||sharing}/>)}</div>:!games.error&&<div className="circle-empty"><Icon name="play" size={27}/><h3>The next favorite starts here.</h3><p>No published games yet.</p></div>}
       </section>

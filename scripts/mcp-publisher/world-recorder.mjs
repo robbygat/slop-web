@@ -42,7 +42,7 @@ export async function worldRecorderBundle(){
 }
 export async function worldEngineScript(config){
  if(!config)return '';
- const engine=await readFile(join(root,'src/lib/vendor/three-r128.js'),'utf8');
+ const engine=await readFile(join(root,'public/game-frame/three-r128.min.js'),'utf8');
  return `<script>Object.defineProperty(window,'__slopPersistAssets',{value:Object.freeze({base:${scriptJson(config.entry.slice(0,config.entry.lastIndexOf('/')+1))}}),writable:false,configurable:false});\n${engine.replace(/<\/script/gi,'<\\/script')}</script>`;
 }
 // Generic World touch repertoire: a sustained hold, release, two taps, then

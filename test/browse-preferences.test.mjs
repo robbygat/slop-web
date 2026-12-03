@@ -10,13 +10,13 @@ function localStorage(initial){
 
 test('platform and sorting choices survive route changes and a fresh browser visit',()=>{
  const storage=localStorage(),home=createBrowsePreferencesStore({storage});
- assert.deepEqual(home.read(),{platform:'all',order:'newest'});
- home.write({platform:'desktop'});home.write({order:'popular'});
+ assert.deepEqual(home.read(),{platform:'all',order:'popular'});
+ home.write({platform:'desktop'});home.write({order:'newest'});
  const feed=createBrowsePreferencesStore({storage});
- assert.deepEqual(feed.read(),{platform:'desktop',order:'popular'});
+ assert.deepEqual(feed.read(),{platform:'desktop',order:'newest'});
  feed.write({platform:'mobile'});
- assert.deepEqual(home.read(),{platform:'mobile',order:'popular'});
- assert.deepEqual(createBrowsePreferencesStore({storage}).read(),{platform:'mobile',order:'popular'});
+ assert.deepEqual(home.read(),{platform:'mobile',order:'newest'});
+ assert.deepEqual(createBrowsePreferencesStore({storage}).read(),{platform:'mobile',order:'newest'});
 });
 
 test('legacy cross-play choices normalize to Mobile while preserving sorting',()=>{
@@ -30,12 +30,12 @@ test('legacy cross-play choices normalize to Mobile while preserving sorting',()
 
 test('malformed or unsupported saved choices cannot become discovery filters',()=>{
  for(const raw of ['{broken','null','42','[]','{"platform":"other","order":"random"}']){
-  assert.deepEqual(createBrowsePreferencesStore({storage:localStorage(raw)}).read(),{platform:'all',order:'newest'});
+  assert.deepEqual(createBrowsePreferencesStore({storage:localStorage(raw)}).read(),{platform:'all',order:'popular'});
  }
- assert.deepEqual(normalizeBrowsePreferences({platform:'desktop',order:'random'}),{platform:'desktop',order:'newest'});
+ assert.deepEqual(normalizeBrowsePreferences({platform:'desktop',order:'random'}),{platform:'desktop',order:'popular'});
  const store=createBrowsePreferencesStore({storage:localStorage()});
- store.write({platform:'desktop',order:'popular'});
- assert.deepEqual(store.write({platform:'unknown',order:null}),{platform:'desktop',order:'popular'});
+ store.write({platform:'desktop',order:'newest'});
+ assert.deepEqual(store.write({platform:'unknown',order:null}),{platform:'desktop',order:'newest'});
 });
 
 test('the preference record stores only public platform and sort choices',()=>{

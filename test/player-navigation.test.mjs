@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PLAYER_TABS, isLegacyCreationRoute, playerRoutePath} from '../src/lib/player-navigation.js';
+import {DESKTOP_TABS, PLAYER_TABS, isLegacyCreationRoute, playerRoutePath} from '../src/lib/player-navigation.js';
 import {gameNameFromPath, validGameName, canonicalGameUrl} from '../src/lib/game-links.js';
 
-test('primary destinations expose Multiplayer alongside Play and MCP creation', () => {
-  assert.deepEqual(PLAYER_TABS.map(([id]) => id), ['home', 'social', 'feed', 'multiplayer', 'quests', 'connect']);
+test('mobile dock consolidates to 5 core tabs while desktop exposes Multiplayer and Quests', () => {
+  assert.deepEqual(PLAYER_TABS.map(([id]) => id), ['home', 'social', 'feed', 'connect', 'you']);
   assert.equal(new Set(PLAYER_TABS.map(([id]) => id)).size, PLAYER_TABS.length);
+  assert.deepEqual(DESKTOP_TABS.map(([id]) => id), ['home', 'feed', 'social', 'multiplayer', 'quests', 'connect']);
+  assert.equal(new Set(DESKTOP_TABS.map(([id]) => id)).size, DESKTOP_TABS.length);
 });
 
 test('bookmarked creation and nested edit/remix routes hand off to MCP connections', () => {

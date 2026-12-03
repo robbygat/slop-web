@@ -29,9 +29,9 @@ export function createPreviewPool(limit=6,{interval=6000,setTimer=setTimeout,cle
     get activeCount(){return [...entries.values()].filter(entry=>entry.active).length;},
   };
 }
-export const previewPool=createPreviewPool(8);
+export const previewPool=createPreviewPool(3);
 if(typeof matchMedia==='function'){
   const phone=matchMedia('(max-width:900px), (pointer:coarse)'),wide=matchMedia('(min-width:1200px)');
-  const update=()=>previewPool.setLimit(phone.matches?2:wide.matches?8:6);
+  const update=()=>previewPool.setLimit(phone.matches?1:wide.matches?3:2);
   phone.addEventListener('change',update);wide.addEventListener('change',update);update();
 }

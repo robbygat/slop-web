@@ -5,13 +5,14 @@ import {BUILD_IDEA_KEY} from './lib/build-draft.js';
 import {oauthCallbackUrl} from './lib/pairing-contracts.js';
 import {claimDeviceSaves} from './lib/persist-runtime.js';
 import {gameAuthReturnRoute,clearGameAuthReturn,saveGameAuthReturn,consumeGameAuthReturn} from './lib/auth-game-return.js';
+import {navigate} from './lib/router.js';
 import {Button,Modal,Notice} from './components/ui.jsx';
 import {Icon} from './components/Icon.jsx';
 import RobotPortrait from './components/RobotPortrait.jsx';
 import './components/auth-dialog.css';
 const AuthContext=createContext(null);
 // Capture the arrival URL before the SDK removes the one-time PKCE code.
-const arrivedViaOAuth=oauthCallbackUrl(window.location.href)&&!/^#\/settings(?:\?|$)/.test(window.location.hash);
+const arrivedViaOAuth=oauthCallbackUrl(window.location.href)&&!/^#\/settings(?:\?|$)/.test(window.location.hash)&&!/^\/settings\/?$/.test(window.location.pathname);
 export const useAuth=()=>useContext(AuthContext);
 export function AuthProvider({children}){
  const[session,setSession]=useState(null),[ready,setReady]=useState(false),[profile,setProfile]=useState(null),[login,setLogin]=useState(false),[profileVersion,setProfileVersion]=useState(0),[authError,setAuthError]=useState(null),[sessionEnded,setSessionEnded]=useState(false);
@@ -26,7 +27,7 @@ export function AuthProvider({children}){
     pairingReturned=true;
     let preferredRoute=null;
     try{preferredRoute=pendingAuthReturn({pairing:sessionStorage.getItem('slop.pending-pair.v1'),idea:sessionStorage.getItem(BUILD_IDEA_KEY),ownerId:s.user.id});}catch{}
-    const route=consumeGameAuthReturn({preferredRoute});if(route)window.location.hash=route;
+    const route=consumeGameAuthReturn({preferredRoute});if(route)navigate(route,{replace:true});
    }
   };
   const expired=()=>{if(!alive)return;syncSession(null);setSession(null);setProfile(null);setReady(true);setAuthError(null);setSessionEnded(true);openLogin();};
@@ -51,7 +52,7 @@ export function AuthProvider({children}){
   setLogin(false);
   // A verified email sign-in remounts the pages for the new owner. Give that
   // remount a game deep link, even if the password dialog has already closed.
-  if(loginGameRoute){window.location.hash=loginGameRoute;setLoginGameRoute(null);}
+  if(loginGameRoute){navigate(loginGameRoute,{replace:true});setLoginGameRoute(null);}
  },[session,loginGameRoute]);
  const user=session&&!session.user.is_anonymous?session.user:null;
  return <AuthContext value={{user,session,ready,profile,refreshProfile:()=>setProfileVersion(v=>v+1),signIn:openLogin,requireAuth:()=>{if(user)return true;openLogin();return false;},signOut:safeSignOut}}>{authError&&<Notice error={authError} onRetry={()=>window.location.reload()}/>}{children}{login&&<AuthDialog sessionEnded={sessionEnded} gameReturnRoute={loginGameRoute} onSignedIn={()=>setLogin(false)} onClose={closeLogin}/>}</AuthContext>;
@@ -70,11 +71,11 @@ export function AuthDialog({onClose,onSignedIn=onClose,sessionEnded=false,gameRe
  async function action(work){if(pending.current)return;pending.current=true;setBusy(true);setError(null);setMessage('');try{const {error}=await work();if(error)throw error;}catch(e){if(alive.current)setError(e);}finally{pending.current=false;if(alive.current)setBusy(false);}}
  async function submit(e){e.preventDefault();await action(async()=>{
   if(mode==='signup'){const r=await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:redirectTo}});if(!r.error&&alive.current)setMessage('Check your email to confirm your account, then come back here.');return r;}
-  if(mode==='reset'){const r=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:redirectTo+'#/settings?reset=1'});if(!r.error&&alive.current)setMessage('If an account exists, a reset link is on its way.');return r;}
+  if(mode==='reset'){const r=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:redirectTo+'settings?reset=1'});if(!r.error&&alive.current)setMessage('If an account exists, a reset link is on its way.');return r;}
   const r=await supabase.auth.signInWithPassword({email:email.trim(),password});if(!r.error&&alive.current)onSignedIn();return r;
  });}
  return <Modal title="Your Slop account" onClose={onClose} className="auth-modal player-auth">
-  <div className="auth-layout"><aside className="auth-world" aria-label="Your place in Slop"><div className="auth-character-scene" aria-hidden="true"><span className="auth-orbit"/><RobotPortrait shell="core" face="slop" glow="lime" animated className="auth-main-character" alt=""/><RobotPortrait shell="neko" animated className="auth-friend-character" alt=""/><span className="auth-crown"><Icon name="crown" size={35}/></span></div><div className="auth-world-copy"><h3>Your next<br/>rival is waiting.</h3><p>One account. A whole world to play.</p><ul><li><Icon name="crown" size={17}/>Chase the crown</li><li><Icon name="heart" size={17}/>Keep your favorites</li><li><Icon name="code" size={17}/>Make your own games</li></ul></div></aside>
+  <div className="auth-layout"><aside className="auth-world" aria-label="Your place in Slop"><div className="auth-character-scene" aria-hidden="true"><span className="auth-orbit"/><RobotPortrait shell="core" face="slop" glow="ocean" animated className="auth-main-character" alt=""/><RobotPortrait shell="neko" animated className="auth-friend-character" alt=""/><span className="auth-crown"><Icon name="crown" size={35}/></span></div><div className="auth-world-copy"><h3>One account.<br/>Every screen.</h3><p>Save your scores, claim crowns, and ship games across web, iOS, and Android.</p><ul><li><Icon name="crown" size={17}/>Chase the crown</li><li><Icon name="heart" size={17}/>Sync favorites &amp; saves</li><li><Icon name="code" size={17}/>Ship with Slop MCP</li></ul></div></aside>
   <section className="auth-form-panel">
    {mode!=='reset'&&<div className="auth-mode-tabs" role="group" aria-label="Account access"><button type="button" aria-pressed={mode==='signin'} disabled={busy} onClick={()=>changeMode('signin')}>Sign in</button><button type="button" aria-pressed={mode==='signup'} disabled={busy} onClick={()=>changeMode('signup')}>Create account</button></div>}
    <h3>{mode==='reset'?'Let’s get you back in.':mode==='signup'?'Make it yours.':'Welcome back.'}</h3><p className="auth-intro">{sessionEnded?'Your session ended. Sign in again to continue.':mode==='reset'?'We’ll send a link to reset your password.':mode==='signup'?'Your games, your character, your next crown.': 'Use the same account as the Slop app.'}</p>

@@ -21,5 +21,5 @@ BUILD AND TEST
 PRIVATE HANDOFF
 4. Check slop_connection_status. If approval is needed, call slop_pair, show me the returned link, and wait for me to approve the connection myself.
 5. Send the complete bundle with slop_send_draft, target_platform "${target}", and publish: false. Keep project_id stable for later revisions and increase revision for each update.
-6. Show me the submission result and ask me to open my Create inbox at https://slop.game/#/connect to playtest. Wait for my feedback. Do not call slop_publish or request public publication.`;
+6. Show me the submission result and ask me to open my Create inbox at https://slop.game/create to playtest. Wait for my feedback. Do not call slop_publish or request public publication.`;
 }

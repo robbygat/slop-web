@@ -21,7 +21,7 @@ export default function Invite({params}) {
     return()=>controller.abort();
   },[code,retry]);
   useEffect(()=>()=>{active.current=null;},[]);
-  if(!code)return <Empty title="This invite needs a code." action={<a className="button" href="#/download">Get Slop</a>}>Ask your friend to share their invite again.</Empty>;
+  if(!code)return <Empty title="This invite needs a code." action={<a className="button" href="/download">Get Slop</a>}>Ask your friend to share their invite again.</Empty>;
   const busy=pending===scope;
   const outcome=receipt?.scope===scope?receipt:null;
   async function accept() {
@@ -53,7 +53,7 @@ export default function Invite({params}) {
         <Notice error={outcome?.error}/>{outcome?.message&&<p role="status" className={outcome.result==='ok'?'success':''}>{outcome.message}</p>}
         <Button variant="secondary" disabled={busy||complete||(!!user&&!invite)} onClick={accept}>{busy?'Accepting…':complete?'Invite recorded':user?'Accept invite':'Sign in to accept'}</Button>
       </div>
-      <p className="fine">New here? <a href="#/download">Get the app.</a> Use one invite during your first seven days. Invite three new players who return after 24 hours and finish a public game by another creator to unlock SLOP Code.</p>
+      <p className="fine">New here? <a href="/download">Get the app.</a> Use one invite during your first seven days. Invite three new players who return after 24 hours and finish a public game by another creator to unlock SLOP Code.</p>
     </div>
   </section>;
 }

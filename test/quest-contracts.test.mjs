@@ -60,12 +60,12 @@ test('hidden daily target never becomes a direct route and malformed target leak
   const value = snapshot();
   value.quests[0] = quest('daily-golden-game', 'daily', {objective_kind: 'specific_game_play', game_id: 'hidden:daily', game_title: 'Hidden Golden Game'});
   const parsed = parseQuestSnapshot(value, owner);
-  assert.deepEqual(questAction(parsed.quests[0]), {href: '#/feed', label: 'Find a game'});
+  assert.deepEqual(questAction(parsed.quests[0]), {href: '/play', label: 'Find a game'});
   value.quests[0].game_id = 'leaked-target';
   assert.throws(() => parseQuestSnapshot(value, owner));
-  assert.equal(questAction({...parsed.quests[0], game_id: 'javascript:alert(1)'}).href, '#/feed');
-  assert.equal(questAction({...parsed.quests[0], game_id: 'app:legacy-game'}).href, '#/feed');
-  assert.equal(questAction({...parsed.quests[0], game_id: 'real-game'}).href, '#/home?game=real-game');
+  assert.equal(questAction({...parsed.quests[0], game_id: 'javascript:alert(1)'}).href, '/play');
+  assert.equal(questAction({...parsed.quests[0], game_id: 'app:legacy-game'}).href, '/play');
+  assert.equal(questAction({...parsed.quests[0], game_id: 'real-game'}).href, '/real-game');
 });
 
 test('claimed and replayed receipts replace absolute balances without awarding twice', () => {

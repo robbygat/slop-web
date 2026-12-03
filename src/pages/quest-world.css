@@ -1,4 +1,4 @@
-.quests-page{--quest-green:#759b38;--quest-accent:#c7f563}
+.quests-page{--quest-green:#3f81c3;--quest-accent:#c5f564}
 .quest-eyebrow{display:block;font-size:10px;font-weight:650;letter-spacing:.11em;text-transform:uppercase;color:var(--soft)}
 .quest-launch{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;min-height:390px;margin-bottom:30px}
 .quest-launch .quest-eyebrow{margin-bottom:22px}
@@ -6,7 +6,7 @@
 .quest-launch p{font-size:14px;line-height:1.6;color:var(--soft);margin:0 0 27px}
 .quest-crown-stage{position:relative;height:390px;isolation:isolate}
 .quest-crown-stage>.robot-stage{position:absolute;inset:-5% 0 0;width:100%;height:110%;z-index:2}
-.quest-crown-stage>svg{position:absolute;inset:2% 12%;width:76%;height:96%;color:#c5f564;transform:rotate(-15deg);z-index:-1}
+.quest-crown-stage>svg{position:absolute;inset:2% 12%;width:76%;height:96%;color:#61a6e4;transform:rotate(-15deg);z-index:-1}
 .quest-orbit{position:absolute;inset:17% 0;border:1px solid #89a96466;border-radius:50%;rotate:-26deg;pointer-events:none}
 .quest-orbit.orbit-two{rotate:33deg;inset:24% -5%}
 .quest-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:26px 0 38px;border-top:1px solid var(--line)}

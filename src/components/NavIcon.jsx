@@ -12,6 +12,7 @@ export default function NavIcon({name,size=28}) {
   quest:<QuestGlyph transform="translate(2 2)"/>,
   code:<g transform="translate(16 20) rotate(-30)"><rect className="nav-glyph-wash" x="-2.6" y="-7" width="5.2" height="15" rx="2.5"/><path className="nav-glyph-wash" d="M-8-13Q-9.5-13-9.5-11.5V-7.5Q-9.5-6-8-6H5.5L9-9Q6.5-13 2.5-13Z"/></g>,
   shop:<><path className="nav-glyph-wash" d="M8.5 10H23.5Q25 10 25.2 12L26.1 24.2Q26.4 27.5 23 27.5H9Q5.6 27.5 5.9 24.2L6.8 12Q7 10 8.5 10Z"/><path d="M11.5 12V8.5C11.5 2.5 20.5 2.5 20.5 8.5V12"/></>,
+  user:<><circle className="nav-glyph-wash" cx="16" cy="11" r="5.2"/><path className="nav-glyph-wash" d="M5.5 26.5c.8-5.5 4.9-8.5 10.5-8.5s9.7 3 10.5 8.5Z"/></>,
   home:<><path className="nav-glyph-wash" d="m4 14 10-9a3 3 0 0 1 4 0l10 9-2 0v11a2 2 0 0 1-2 2h-5v-8h-6v8H8a2 2 0 0 1-2-2V14Z"/></>,
  };
  return <svg className={`slop-nav-glyph glyph-${name}`} width={size} height={size} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{art[name]||art.home}</svg>;

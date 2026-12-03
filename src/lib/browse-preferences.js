@@ -1,6 +1,6 @@
 // Only public browsing choices belong here; game snapshots and account data do not.
-export const BROWSE_PREFERENCES_KEY='slop.browse-preferences.v1';
-const defaults={platform:'all',order:'newest'};
+export const BROWSE_PREFERENCES_KEY='slop.browse-preferences.v2';
+const defaults={platform:'all',order:'popular'};
 const browserStorage=()=>{try{return globalThis.localStorage;}catch{return null;}};
 
 export function normalizeBrowsePreferences(value,fallback=defaults){

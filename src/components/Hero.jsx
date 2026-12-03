@@ -5,17 +5,13 @@ import DownloadLinks from './DownloadLinks.jsx';
 import {HERO_LIFT_MS as LIFT_MS,HERO_WALL as WALL,WALL_SPEED,hasRunway,liftClipTime,liftPlacement,pickLift,tileY,wallVideoStem} from '../lib/hero-wall.js';
 import {createWallRenderer} from './HeroWallGL.js';
 import './brand-home.css';
-import './home-hero.css';
 import './hero-v2.css';
 
-// The hero wall: every game exactly once. The wall video is the grid standing
-// still (3s loop); a WebGL shader scrolls each column at display refresh rate,
-// so motion is perfectly smooth and the file carries no motion at all. One
-// clock drives the shader, the lifted game and the landing shockwave in the
-// same frame, so the lift can never drift from its slot.
+// Moving arcade game wall: one still-grid video scrolled on the GPU by a WebGL
+// shader, with one featured tile lifting out of its slot and landing back in.
+// Strictly suspends rAF whenever offscreen, hidden, paused, or reduced-motion.
 const BAND={wide:[.58,.8],narrow:[.36,.5]},NARROW='(max-width: 900px)';
 
-// Prefer the codec this device decodes smoothly and power-efficiently.
 const CODECS=[['-av1.mp4','video/mp4; codecs="av01.0.08M.08"'],['-hevc.mp4','video/mp4; codecs="hvc1.1.6.L120.90"'],['.mp4','video/mp4; codecs="avc1.640028"']];
 async function pickSource(stem,width,height,bitrate){
  const caps=navigator.mediaCapabilities;
@@ -32,7 +28,7 @@ async function pickSource(stem,width,height,bitrate){
 const network=()=>({...(navigator.connection||{}),narrow:matchMedia(NARROW).matches});
 
 function GameWall({paused}){
- const root=useRef(null),canvas=useRef(null),film=useRef(null),lift=useRef(null),clipRef=useRef(null),pauseMotionRef=useRef(null);
+ const root=useRef(null),canvas=useRef(null),film=useRef(null),lift=useRef(null),clipRef=useRef(null),pauseMotionRef=useRef(null),wakeRef=useRef(null);
  const [visible,setVisible]=useState(true),[shown,setShown]=useState(()=>!document.hidden);
  const [reduced,setReduced]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [stem,setStem]=useState(()=>wallVideoStem(network())),[band,setBand]=useState(()=>matchMedia(NARROW).matches?BAND.narrow:BAND.wide);
@@ -54,7 +50,11 @@ function GameWall({paused}){
   return()=>{live=false;};
  },[stem]);
  const running=visible&&shown&&!paused&&!reduced&&gl,live=useRef(running);live.current=running;
- useEffect(()=>{const v=film.current;if(!v||!src)return;if(running)v.play().then(()=>{if(!live.current)v.pause();}).catch(()=>{});else{v.pause();clipRef.current?.pause();pauseMotionRef.current?.();}},[running,src]);
+ useEffect(()=>{
+  const v=film.current;if(!v||!src)return;
+  if(running){v.play().then(()=>{if(!live.current)v.pause();}).catch(()=>{});wakeRef.current?.();}
+  else{v.pause();clipRef.current?.pause();pauseMotionRef.current?.();}
+ },[running,src]);
 
  useEffect(()=>{
   const video=film.current,node=lift.current,clip=clipRef.current,surface=canvas.current,tile=node?.querySelector('canvas'),paint=tile?.getContext('2d',{alpha:false});
@@ -66,13 +66,12 @@ function GameWall({paused}){
   });
   if(!renderer){setGl(false);return;}
   setGl(true);
-  // Paint each new lift-clip frame into the tile canvas (24/s, 512x1000).
   let dead=false,clipFrame=0;const clipRvfc=typeof clip.requestVideoFrameCallback==='function';
   const drawClip=()=>{if(dead)return;if(clip.readyState>=2)paint.drawImage(clip,0,0,tile.width,tile.height);clipFrame=clipRvfc?clip.requestVideoFrameCallback(drawClip):0;};
   if(clipRvfc)clipFrame=clip.requestVideoFrameCallback(drawClip);
   let raf=0,last=performance.now(),clock=root.current.__wallClock??0,shownFrame=false;
   let current=null,pending=null,cancelSeek=null,nextAt=clock+1.2,turn=0,recent=[];
-  const pauseMotion=()=>{if(current)current.started=false;if(pending?.seeking){cancelSeek?.();pending=null;nextAt=clock+.3;}};
+  const pauseMotion=()=>{if(current)current.started=false;if(pending?.seeking){cancelSeek?.();pending=null;nextAt=clock+.3;}if(raf&&shownFrame){cancelAnimationFrame(raf);raf=0;}};
   pauseMotionRef.current=pauseMotion;
   const lead=.35,seekLead=.12;
   const land=()=>{node.classList.remove('is-lifting');node.style.transform='';clip.pause();current=null;};
@@ -86,26 +85,24 @@ function GameWall({paused}){
   const begin=(game,hold=0)=>{
    const place=liftPlacement(game,clock);
    Object.assign(node.style,{left:`${place.left}%`,top:`${place.top}%`,width:`${place.width}%`,height:`${place.height}%`,transform:'translate3d(0,0,0)'});
-   node.classList.remove('is-lifting');void node.offsetWidth;node.classList.add('is-lifting');
+   node.classList.add('is-lifting');
    current={game,t0:clock,playAt:clock+hold/1000,started:false,rippled:false};recent=[game.id];
   };
   const tick=nowMs=>{
+   raf=0;
    if(dead)return;
    const dt=Math.min(.1,(nowMs-last)/1000);last=nowMs;
-   const running=live.current;
-   if(running){
+   const isLive=live.current;
+   if(isLive){
     clock+=dt;
-    // Gently lock the scroll clock to the video clock (both 3s-periodic) so each
-    // featured tile always reaches the lift line at its planned loop time.
     if(video.readyState>=2&&!video.paused){const err=((video.currentTime-clock)%3+4.5)%3-1.5;clock+=err*.03;}
    }
-   // Offscreen or paused: keep the last frame, spend nothing.
-   if(!running){
+   if(!isLive){
     pauseMotion();
-    if(shownFrame){raf=requestAnimationFrame(tick);return;}
+    if(shownFrame)return;
    }
    if(renderer.draw(clock,nowMs/1000)&&!shownFrame){shownFrame=true;setFrameReady(true);}
-   if(running){
+   if(isLive){
     if(current){
      if(!current.started&&clock>=current.playAt){current.started=true;clip.play().then(()=>{if(!live.current)clip.pause();}).catch(()=>{});}
      const e=clock-current.t0,ms=e*1000;
@@ -118,7 +115,6 @@ function GameWall({paused}){
      if(ms>=LIFT_MS){land();nextAt=clock+.9;}
     }else if(!pending&&clock>=nextAt)plan();
     else if(pending&&!pending.seeking&&clock>=pending.at){
-     // Seek the lifted copy to the frame the wall is about to show; rise once it lands there.
      const game=pending.game;pending.seeking=true;
      if(video.readyState<2||clip.readyState<2||!hasRunway(game,video.currentTime+seekLead)){recent=[...recent,game.id].slice(-3);pending=null;nextAt=clock+.3;}
      else{
@@ -126,7 +122,6 @@ function GameWall({paused}){
       const go=()=>{if(done||dead)return;cancel();const nextTurn=pending?.turn;pending=null;
        if(!live.current){nextAt=clock+.3;return;}turn=nextTurn??turn;
        if(clip.readyState>=2)paint.drawImage(clip,0,0,tile.width,tile.height);
-       // Hold on the shared wall clock, so scrolling away cannot start playback in the background.
        const ahead=(((liftClipTime(game,video.currentTime)-clip.currentTime)%3)+3)%3,hold=ahead>1.5?(3-ahead)*1000:0;
        begin(game,hold);};
       cancelSeek=cancel;clip.addEventListener('seeked',go);
@@ -134,11 +129,15 @@ function GameWall({paused}){
       clip.currentTime=liftClipTime(game,video.currentTime+seekLead);
      }
     }
+    raf=requestAnimationFrame(tick);
+   }else if(!shownFrame){
+    raf=requestAnimationFrame(tick);
    }
-   raf=requestAnimationFrame(tick);
   };
-  raf=requestAnimationFrame(tick);
-  return()=>{dead=true;cancelAnimationFrame(raf);if(pauseMotionRef.current===pauseMotion)pauseMotionRef.current=null;cancelSeek?.();if(clipRvfc&&clipFrame)clip.cancelVideoFrameCallback(clipFrame);if(root.current)root.current.__wallClock=clock;land();renderer.dispose();};
+  const wake=()=>{if(!dead&&!raf){last=performance.now();raf=requestAnimationFrame(tick);}};
+  wakeRef.current=wake;
+  wake();
+  return()=>{dead=true;cancelAnimationFrame(raf);raf=0;if(pauseMotionRef.current===pauseMotion)pauseMotionRef.current=null;if(wakeRef.current===wake)wakeRef.current=null;cancelSeek?.();if(clipRvfc&&clipFrame)clip.cancelVideoFrameCallback(clipFrame);if(root.current)root.current.__wallClock=clock;land();renderer.dispose();};
  },[src,band,liftCodec,contextVersion]);
 
  return <div ref={root} className={`hero-game-wall ${running?'is-running':''} ${frameReady?'is-live':''} ${gl?'':'is-static'}`} aria-hidden="true">
@@ -151,9 +150,7 @@ function GameWall({paused}){
     <div className="game-lift-tile"><canvas width="512" height="1000"/></div>
    </div>
   </div>
-  {/* A visibly playing <video> caps Chrome's animation rate at 30fps, so both
-      videos stay hidden and are only used as frame sources. */}
-  <video ref={clipRef} className="game-wall-source" muted playsInline preload="auto" disablePictureInPicture/>
+  <video ref={clipRef} className="game-wall-source" muted playsInline preload="metadata" disablePictureInPicture/>
   <video ref={film} className="game-wall-source" src={reduced?undefined:src||undefined} muted loop playsInline preload="auto" disablePictureInPicture/>
   <span className="slop-hero-veil"/>
  </div>;
@@ -164,8 +161,8 @@ export default function Hero({suspended=false}){
   <GameWall paused={suspended}/>
   <div className="slop-hero-copy">
    <h1 id="hero-title" aria-label="Just one more game."><span className="slop-hero-line is-outline" aria-hidden="true"><i>Just</i> <i>one</i></span><span className="slop-hero-line" aria-hidden="true"><i>more</i> <em><i>game.</i></em></span></h1>
-   <p className="slop-hero-lede">Find your next obsession. Put your name on the leaderboard.</p>
-   <div className="slop-hero-entry"><a className="slop-hero-play" href="#/feed">Let’s play<SlopMark/></a></div>
+   <p className="slop-hero-lede">Play, share, and make AI games right here.</p>
+   <div className="slop-hero-entry"><a className="slop-hero-play" href="/play">Let’s play<SlopMark/></a><a className="slop-hero-create" href="/create">Make a game</a></div>
    <div className="slop-hero-downloads"><DownloadLinks compact/></div>
   </div>
   <HeroPerch paused={suspended}/>

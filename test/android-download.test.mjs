@@ -34,17 +34,18 @@ test('download page and artifact manifest agree without changing ad gates', () =
   assert.equal(manifest.signingCertificateSha256, '4866dc903fe041f8e0bee3c240ae1340ec4ebcfdd5a4e34019f4fc8eb597b8ab');
 });
 
-test('hero and download page use the shared release rather than stale APK constants', async () => {
+test('hero and download page point Android users to Google Play and keep verified APK fallback metadata', async () => {
   const [hero, links, download] = await Promise.all([
     read('src/components/Hero.jsx'), read('src/components/DownloadLinks.jsx'), read('src/pages/Download.jsx'),
   ]);
   assert.match(hero, /<DownloadLinks compact\s*\/?>/);
-  assert.match(links, /useAndroidRelease/);
-  assert.match(links, /href=\{androidRelease\.url\}/);
+  assert.match(links, /https:\/\/play\.google\.com\/store\/apps\/details\?id=game\.slop\.api/);
+  assert.match(links, /href=\{playStoreUrl\}/);
+  assert.match(download, /playStoreUrl/);
+  assert.match(download, /href=\{playStore\}/);
   assert.match(download, /useAndroidRelease/);
   assert.match(download, /href=\{release\.url\}/);
   assert.match(download, /Build \{release\.build\}/);
-  assert.match(links, /download=\{androidRelease\.file\}/);
   assert.doesNotMatch(links, /href=.*github\.com/);
 });
 

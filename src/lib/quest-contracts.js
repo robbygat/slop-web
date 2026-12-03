@@ -111,9 +111,9 @@ export function playerQuests(snapshot, category) {
   return snapshot.quests.filter(quest => quest.category === category && quest.objective_kind !== 'reviewed_publish_count');
 }
 export function questAction(quest) {
-  if (quest.objective_kind === 'reviewed_publish_count') return {href: '#/connect', label: 'Set up MCP'};
-  if (quest.game_id && quest.game_id !== 'hidden:daily' && SLUG.test(quest.game_id)) return {href: `#/home?game=${encodeURIComponent(quest.game_id)}`, label: 'View game'};
-  return {href: '#/feed', label: 'Find a game'};
+  if (quest.objective_kind === 'reviewed_publish_count') return {href: '/create', label: 'Set up MCP'};
+  if (quest.game_id && quest.game_id !== 'hidden:daily' && SLUG.test(quest.game_id)) return {href: `/${encodeURIComponent(quest.game_id)}`, label: 'View game'};
+  return {href: '/play', label: 'Find a game'};
 }
 export function questExpired(snapshot, quest, serverNow) {
   if (quest.category === 'starting') return false;

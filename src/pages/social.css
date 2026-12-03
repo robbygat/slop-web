@@ -20,7 +20,7 @@
 .social-section-tabs>button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:45px;border:0;border-radius:999px;padding:10px 19px;background:transparent;color:var(--soft);font-size:12px;cursor:pointer;white-space:nowrap}
 .social-section-tabs>button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .social-unread-dot{height:7px;width:7px;border-radius:50%;background:#f17650;box-shadow:0 0 0 2px var(--surface)}
-.social-arena{--arena-tint:color-mix(in srgb,#bcaaf1 18%,var(--surface));position:relative;margin-bottom:38px;padding:30px;border:1px solid color-mix(in srgb,#a88ae0 32%,var(--line));border-radius:30px;background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,#c5f564 22%,transparent),transparent 52%),radial-gradient(ellipse at 0 100%,color-mix(in srgb,#9aacdf 15%,transparent),transparent 55%),var(--arena-tint)}
+.social-arena{--arena-tint:color-mix(in srgb,#bcaaf1 18%,var(--surface));position:relative;margin-bottom:38px;padding:30px;border:1px solid color-mix(in srgb,#a88ae0 32%,var(--line));border-radius:30px;background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,#61a6e4 22%,transparent),transparent 52%),radial-gradient(ellipse at 0 100%,color-mix(in srgb,#9aacdf 15%,transparent),transparent 55%),var(--arena-tint)}
 .social-arena-heading{display:flex;align-items:center;justify-content:space-between;gap:30px;margin:0 0 27px}
 .social-arena-eyebrow{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.055em;text-transform:uppercase;color:var(--soft)}
 .social-arena-heading h2{font-size:clamp(30px,4vw,47px);line-height:1.06;letter-spacing:-.048em;font-weight:600;margin:16px 0 12px}
@@ -86,7 +86,7 @@
 .social-activity-filters>button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .social-activity-list{display:grid;gap:12px}
 .social-activity-card{display:grid;grid-template-columns:68px minmax(0,1fr);gap:17px;border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--surface)}
-.social-activity-card.is-crown{background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,#c5f564 13%,transparent),transparent 70%),var(--surface)}
+.social-activity-card.is-crown{background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,#61a6e4 13%,transparent),transparent 70%),var(--surface)}
 .social-activity-card.is-lost{background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,#ec8e6a 16%,transparent),transparent 70%),var(--surface)}
 .social-activity-card.is-unread{border-color:color-mix(in srgb,#92a566 50%,var(--line))}
 .social-activity-actor{width:68px;height:68px;background:var(--field);border:0;border-radius:18px;padding:0;cursor:pointer}

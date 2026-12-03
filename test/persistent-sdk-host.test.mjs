@@ -9,7 +9,7 @@ import {PersistentSession} from '../src/lib/persist-session.js';
 import {acceptPlayerEvent} from '../src/lib/player-contracts.js';
 
 const source=await readFile(new URL('../mcp/runtime/persistent-v1.js',import.meta.url),'utf8');
-const three=await readFile(new URL('../src/lib/vendor/three-r128.js',import.meta.url),'utf8');
+const three=await readFile(new URL('../public/game-frame/three-r128.min.js',import.meta.url),'utf8');
 const plain=value=>JSON.parse(JSON.stringify(value));
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 

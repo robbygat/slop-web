@@ -68,7 +68,7 @@
  window.open=()=>null;
  addEventListener('click',event=>{if(event.target.closest?.('a[href]'))event.preventDefault();},true);
  addEventListener('submit',event=>event.preventDefault(),true);
- const loop=()=>{frames++;requestAnimationFrame(loop);};requestAnimationFrame(loop);
+ if(window.__slopPreviewCapture){const loop=()=>{frames++;requestAnimationFrame(loop);};requestAnimationFrame(loop);}
  addEventListener('message',event=>{
   if(event.source!==parent || typeof event.data!=='string' || event.data.length>4096)return;
   let value;try{value=JSON.parse(event.data);}catch{return;}
