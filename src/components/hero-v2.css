@@ -27,7 +27,7 @@
 .slop-hero>.hero-perch{right:6vw;bottom:calc(var(--perch-size)*-.53)}
 @keyframes slop-hero-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media(max-width:900px){.slop-hero{align-items:flex-end;min-height:min(720px,calc(100svh - 150px - var(--perch-size)*.53));padding:60px 24px 72px}.game-wall-plane{left:-37%;top:-8%;width:max(1100px,220vw);transform:rotateX(40deg) rotateZ(-18deg)}.slop-hero-veil{background:radial-gradient(ellipse 105% 90% at 0 100%,#001e4c 54%,#001e4cdb 62%,#1a437a66 76%,#001e4c00 100%),linear-gradient(90deg,#001e4c66,#001e4c00 80%),linear-gradient(180deg,#001e4c66,#001e4c00 25%)}}
-@media(max-width:600px){.slop-hero{--perch-size:clamp(124px,34vw,144px);margin-bottom:44px;padding:28px 20px 56px;min-height:min(640px,calc(100svh - 150px - var(--perch-size)*.53))}.slop-hero h1{font-size:clamp(50px,15vw,66px)}.slop-hero-lede{font-size:15px;margin-top:14px}.slop-hero-entry{width:max-content;max-width:calc(100% - 110px);margin-top:18px;gap:8px}.slop-hero-entry>a{min-height:44px;padding:0 16px;font-size:13px}.slop-hero>.hero-perch{right:8px}.game-wall-plane{--phone-wall-width:max(1100px,calc(100svh + 420px));left:calc(50vw - var(--phone-wall-width)*.29);width:var(--phone-wall-width)}}
+@media(max-width:600px){.slop-hero{--perch-size:clamp(102px,28vw,120px);margin-bottom:26px;padding:24px 16px 32px;min-height:clamp(330px,47svh,410px)}.slop-hero h1{font-size:clamp(42px,13vw,54px);line-height:.9}.slop-hero-lede{font-size:14px;margin-top:10px;max-width:24ch}.slop-hero-entry{width:max-content;max-width:calc(100% - 96px);margin-top:14px;gap:8px}.slop-hero-entry>a{min-height:42px;padding:0 15px;font-size:13px;gap:8px}.slop-hero>.hero-perch{right:4px;bottom:calc(var(--perch-size)*-.48)}.slop-hero-downloads{margin-top:8px}.slop-hero-downloads .download-pair>a{min-height:36px;padding:0 10px;font-size:11.5px}.game-wall-plane{--phone-wall-width:max(980px,calc(100svh + 320px));left:calc(50vw - var(--phone-wall-width)*.29);width:var(--phone-wall-width)}}
 @media(prefers-reduced-motion:reduce){.slop-hero *{animation:none!important}}
 
 /* Lift: featured tile rises cleanly out of its slot with electric lime complement */
@@ -68,7 +68,7 @@
 .slop-hero-play>svg:last-child{width:20px;height:22px;opacity:.9}
 .slop-hero-play:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,#ffffff8c 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease}
 .slop-hero-play:hover:before{transform:translateX(120%)}
-@media(max-width:600px){.slop-hero-entry>a.slop-hero-play{justify-content:center;min-height:50px}.slop-hero-line.is-outline{-webkit-text-stroke-width:1.5px}}
+@media(max-width:600px){.slop-hero-entry>a.slop-hero-play{justify-content:center;min-height:42px;padding:0 16px;font-size:13.5px}.slop-hero-play>svg:last-child{width:17px;height:18px}.slop-hero-line.is-outline{-webkit-text-stroke-width:1.4px}}
 @media(prefers-reduced-motion:reduce){.slop-hero-line>i,.slop-hero-line>em>i,.slop-hero h1 em:after{animation:none!important}.slop-hero h1 em:after{transform:none}.slop-hero-line.is-outline{color:rgba(191,224,250,.22)}}
 
 .slop-hero-downloads{width:max-content;max-width:100%;margin-top:10px}

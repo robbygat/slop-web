@@ -192,13 +192,14 @@ html:has(.is-playing),body:has(.is-playing){overflow:hidden;scrollbar-gutter:aut
 }
 
 @media(max-width:760px){
-  :root{--mobile-nav-height:68px}
+  :root{--mobile-nav-height:66px}
   .app-shell.slop-app:not(.is-playing){padding-bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px))}
-  #root .site-masthead{grid-template-columns:minmax(0,1fr) auto;gap:8px;min-height:60px;padding:8px 16px}
-  .site-masthead .masthead-brand{font-size:18px;gap:8px}
-  .site-masthead .masthead-brand>svg{width:24px;height:26px}
+  #root .site-masthead{grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:54px;padding:6px 14px}
+  .site-masthead .masthead-brand{font-size:17px;gap:8px;min-height:38px}
+  .site-masthead .masthead-brand>svg{width:22px;height:24px}
+  .site-masthead .masthead-theme,.site-masthead .activity-link{width:36px;height:36px}
   .masthead-navigation,.site-masthead .masthead-shop,.site-masthead .masthead-avatar{display:none}
-  #root .site-masthead .masthead-signin{font-size:12px;padding:8px 14px;min-height:38px}
+  #root .site-masthead .masthead-signin{font-size:12px;padding:6px 13px;min-height:34px}
   .site-masthead .theme-menu{position:fixed;top:calc(var(--site-chrome-height) + 8px);right:max(12px,env(safe-area-inset-right,0px))}
 
   .mobile-dock{
@@ -261,5 +262,13 @@ html:has(.is-playing),body:has(.is-playing){overflow:hidden;scrollbar-gutter:aut
   .mobile-dock .nav-item.nav-feed.active .nav-icon>svg,
   .mobile-dock .nav-item.nav-feed.active .nav-label{color:#001e4c}
 
-  .compact-footer .footer-bottom{flex-wrap:wrap}
+  #root .site-footer.compact-footer{padding:18px 14px 16px}
+  .compact-footer .footer-main{gap:12px}
+  .compact-footer .footer-brand{min-height:32px;font-size:16px}
+  .compact-footer .footer-links{gap:4px 14px}
+  .compact-footer nav a{min-height:32px;font-size:12.5px}
+  .compact-footer .download-pair{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
+  .compact-footer .download-pair>a{justify-content:center;min-height:38px;padding:7px 10px}
+  .compact-footer .footer-bottom{flex-wrap:wrap;gap:10px;padding-top:12px;margin-top:12px;font-size:11.5px}
+  .compact-footer .footer-bottom nav{gap:14px}
 }

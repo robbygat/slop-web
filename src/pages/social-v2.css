@@ -30,7 +30,13 @@
 .social-rival-body .social-rival-copy>span{display:none}
 .social-rival-copy-status{font-size:10px;color:#c5f564}
 @media(max-width:700px){
-  .social-topbar{padding:4px 0 14px}
-  .social-rival-card{width:min(210px,calc(100vw - 110px))}
+  .social-topbar{padding:2px 0 10px}
+  .social-topbar h1{font-size:28px}
+  .social-rival-card{width:min(192px,calc(100vw - 135px));border-radius:15px}
+  .social-rival-body{padding:11px;gap:6px}
+  .social-rival-body .social-rival-game-name{font-size:16px}
+  .social-rival-body .social-rival-score>strong{font-size:17px}
+  .social-rival-body .social-rival-actions>.button{min-height:36px;padding:6px 10px;font-size:11.5px}
+  .social-rival-body .social-rival-copy{width:36px;min-height:36px}
 }
 @media(prefers-reduced-motion:reduce){.social-rival-card{transition:none}}
