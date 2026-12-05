@@ -169,106 +169,106 @@ export default function WebAiForge({connected = false, onOpenCodingApps}) {
   const latestEvents = (run?.events || []).slice(-4);
 
   return (
-    <section className="web-forge" id="create-launchpad" aria-labelledby="web-forge-title">
-      <div className="create-launchpad-top">
-        <div>
-          <h2 id="web-forge-title" tabIndex={-1}>
-            {remixTarget ? `Remix ${remixTarget.name}` : 'Build a game right here'}
-          </h2>
-          {remixTarget && (
+    <section className="forge-studio" id="create-launchpad" aria-labelledby="web-forge-title">
+      <h2 id="web-forge-title" className="sr-only">{remixTarget ? `Remix ${remixTarget.name}` : 'Build a game'}</h2>
+
+      <div className="forge-composer">
+        <div className="forge-composer-top">
+          {remixTarget ? (
             <div className="forge-remix-banner">
-              <Icon name="remix" size={14}/>
+              <Icon name="remix" size={13}/>
               <span>Remixing <strong>{remixTarget.name}</strong></span>
-              <button type="button" onClick={() => setRemixTarget(null)}>Start fresh</button>
+              <button type="button" onClick={() => setRemixTarget(null)}>Reset</button>
             </div>
+          ) : (
+            <span className="forge-composer-hint">Game idea</span>
           )}
-        </div>
-        <div className="create-launchpad-tools">
-          <button type="button" className="create-shuffle-btn" onClick={() => { setRemixTarget(null); setIdea(cur => nextRandomIdea(cur)); inputRef.current?.focus(); }}>
-            <Icon name="shuffle" size={15}/>
-            <span>Shuffle idea</span>
-          </button>
-          {idea.trim() && (
-            <button type="button" className="create-clear-btn" onClick={() => { setIdea(''); inputRef.current?.focus(); }}>Clear</button>
-          )}
-        </div>
-      </div>
-
-      <div className="create-launchpad-grid">
-        <div className="create-idea">
-          <label htmlFor="create-game-idea">What should players do?
-            <textarea
-              ref={inputRef}
-              id="create-game-idea"
-              value={idea}
-              maxLength={2400}
-              rows={4}
-              disabled={busy}
-              onChange={e => setIdea(e.target.value)}
-              placeholder="Describe the core mechanic, vibe, and twist — or tap Shuffle idea for a fresh concept…"
-            />
-          </label>
-
-          <div className="forge-mutators" aria-label="Instant game mutators">
-            <span>Quick twist:</span>
-            {REMIX_MUTATORS.map(m => (
-              <button key={m.id} type="button" className="mutator-chip" disabled={busy} onClick={() => applyMutator(m)}>
-                <Icon name="remix" size={12}/>
-                <span>{m.short}</span>
-              </button>
-            ))}
+          <div className="forge-composer-tools">
+            <button type="button" className="forge-pill-btn" onClick={() => { setRemixTarget(null); setIdea(cur => nextRandomIdea(cur)); inputRef.current?.focus(); }}>
+              <Icon name="shuffle" size={14}/>
+              <span>Shuffle idea</span>
+            </button>
+            {idea.trim() && (
+              <button type="button" className="forge-clear-btn" onClick={() => { setIdea(''); inputRef.current?.focus(); }}>Clear</button>
+            )}
           </div>
         </div>
 
-        <aside className="create-handoff">
-          <fieldset className="create-target">
-            <legend>Style</legend>
-            <div role="group" aria-label="Game dimension">
+        <textarea
+          ref={inputRef}
+          id="create-game-idea"
+          className="forge-textarea"
+          aria-label="Game idea prompt"
+          value={idea}
+          maxLength={2400}
+          rows={4}
+          disabled={busy}
+          onChange={e => setIdea(e.target.value)}
+          placeholder="A neon rooftop skateboard runner where near-misses charge slow-mo rail grinds…"
+        />
+
+        <div className="forge-composer-bar">
+          <div className="forge-bar-left">
+            <div className="forge-seg" role="group" aria-label="Game dimension">
               {[['auto', 'Auto'], ['2d', '2D'], ['3d', '3D']].map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={dimension === id} disabled={busy} onClick={() => setDimension(id)}>{label}</button>
               ))}
             </div>
-          </fieldset>
-
-          {user && caps?.available && (
-            <fieldset className="create-target">
-              <legend>Builder engine</legend>
-              <div className="forge-model-picker" role="group" aria-label="AI builder model">
+            {user && caps?.available && (
+              <div className="forge-seg" role="group" aria-label="AI builder model">
                 <button type="button" aria-pressed={model === 'gpt-6-astra'} disabled={busy || !astra?.available} onClick={() => setModel('gpt-6-astra')}>
-                  Free daily {astra?.remaining_today != null ? `(${astra.remaining_today})` : ''}
+                  Free {astra?.remaining_today != null ? `(${astra.remaining_today})` : ''}
                 </button>
                 <button type="button" aria-pressed={model === 'gpt-6-sol'} disabled={busy || !sol?.available} onClick={() => setModel('gpt-6-sol')}>
-                  Pro {sol?.coin_cost ? `· ${sol.coin_cost} coins` : ''}
+                  Pro{sol?.coin_cost ? ` · ${sol.coin_cost}` : ''}
                 </button>
               </div>
-            </fieldset>
-          )}
-
-          <div className="create-handoff-actions">
-            {busy ? (
-              <Button variant="secondary" onClick={cancelBuild} icon="close">Cancel build</Button>
-            ) : (
-              <Button onClick={() => startBuild()} disabled={!idea.trim()} icon="play">
-                {user ? (remixTarget ? 'Build remix now' : 'Build game now') : 'Sign in to build here'}
-              </Button>
             )}
-            <details className="create-prompt-preview">
-              <summary>Or copy prompt for Claude / Codex / Cursor</summary>
-              <div className="forge-cli-target" role="group" aria-label="Coding app platform">
-                {[['mobile', 'Phone'], ['desktop', 'Desktop'], ['cross-platform', 'Both']].map(([id, label]) => (
-                  <button key={id} type="button" aria-pressed={fallbackTarget === id} onClick={() => setFallbackTarget(id)}>{label}</button>
-                ))}
-              </div>
-              <pre>{cliPrompt || 'Write an idea or tap Shuffle idea first.'}</pre>
+          </div>
+
+          <div className="forge-bar-right">
+            {busy ? (
+              <Button variant="secondary" onClick={cancelBuild} icon="close">Cancel</Button>
+            ) : (
+              <button type="button" className="forge-build-btn" onClick={() => startBuild()} disabled={!idea.trim()}>
+                <Icon name="play" fill="currentColor" size={14}/>
+                <span>{user ? (remixTarget ? 'Build remix' : 'Build game') : 'Sign in to build'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="forge-sub-row">
+        <div className="forge-mutators" aria-label="Instant game mutators">
+          <span>Quick twist</span>
+          {REMIX_MUTATORS.map(m => (
+            <button key={m.id} type="button" className="mutator-chip" disabled={busy} onClick={() => applyMutator(m)}>
+              <Icon name="remix" size={12}/>
+              <span>{m.short}</span>
+            </button>
+          ))}
+        </div>
+
+        <details className="forge-cli-drawer">
+          <summary>Or copy for Claude / Codex / Cursor</summary>
+          <div className="forge-cli-body">
+            <div className="forge-cli-target" role="group" aria-label="Coding app platform">
+              {[['mobile', 'Phone'], ['desktop', 'Desktop'], ['cross-platform', 'Both']].map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={fallbackTarget === id} onClick={() => setFallbackTarget(id)}>{label}</button>
+              ))}
+            </div>
+            <pre>{cliPrompt || 'Write an idea or tap Shuffle idea first.'}</pre>
+            <div className="forge-cli-actions">
               {cliPrompt && <CopyButton value={cliPrompt} label="Copy build prompt"/>}
               {!connected && onOpenCodingApps && (
-                <button type="button" className="create-setup-link" onClick={onOpenCodingApps}>
-                  Connect external coding app <Icon name="arrow" size={14}/>
+                <button type="button" className="forge-pill-btn" onClick={onOpenCodingApps}>
+                  Connect coding app <Icon name="arrow" size={13}/>
                 </button>
               )}
-            </details>
+            </div>
           </div>
-        </aside>
+        </details>
       </div>
 
       <Notice error={error}/>
@@ -288,12 +288,12 @@ export default function WebAiForge({connected = false, onOpenCodingApps}) {
           <div className="forge-sandbox-head">
             <div>
               <strong>{activeProject.title || 'Live preview'}</strong>
-              <span>Playable private draft · tweak it below</span>
+              <span>Playable draft</span>
             </div>
-            <button type="button" className="forge-close-preview" onClick={() => setPreviewUrl(null)}>Close preview</button>
+            <button type="button" className="forge-close-preview" onClick={() => setPreviewUrl(null)}>Close</button>
           </div>
           <div className="forge-sandbox-stage">
-            <GamePlayer url={previewUrl} title={activeProject.title || 'AI draft'} preview requireInteraction={false}/>
+            <GamePlayer url={previewUrl} title={activeProject.title || 'AI draft'} preview requireInteraction={false} theater/>
           </div>
           <form className="forge-iterate-form" onSubmit={e => { e.preventDefault(); void startBuild({promptText: followUp, iterate: true}); }}>
             <input
@@ -301,16 +301,16 @@ export default function WebAiForge({connected = false, onOpenCodingApps}) {
               onChange={e => setFollowUp(e.target.value)}
               disabled={busy}
               maxLength={1000}
-              placeholder="Ask for a tweak — e.g. “make the jump snappier and add combo particles”"
+              placeholder="Ask for a tweak — e.g. “make jumps snappier and add combo particles”"
             />
-            <Button type="submit" disabled={busy || !followUp.trim()}>Update game</Button>
+            <Button type="submit" disabled={busy || !followUp.trim()}>Update</Button>
           </form>
         </div>
       )}
 
       {user && projects.length > 0 && (
         <div className="forge-projects">
-          <h3>Your browser studio projects</h3>
+          <h3>Recent studio projects</h3>
           <div className="forge-project-chips">
             {projects.map(p => (
               <button key={p.id} type="button" className={activeProject?.id === p.id ? 'is-active' : ''} onClick={() => void openProjectPreview(p.id)}>

@@ -22,8 +22,8 @@ export default function Multiplayer(){
  }
  useEffect(()=>{const current=++generation.current;pending.current=false;void load(null,current);return()=>{generation.current++;};},[]);
  return <section className="multiplayer-page" aria-labelledby="multiplayer-title">
-  <header className="multiplayer-heading"><h1 id="multiplayer-title">Multiplayer</h1><p>Choose a game and invite a friend.</p></header>
-  {!!games.length&&<div className="multiplayer-grid">{games.map(game=><button className="multiplayer-card" key={game.id} onClick={()=>setSelected(game)} aria-label={`Play ${game.name}`}><div className="multiplayer-cover"><GamePreview game={game} paused={!!selected}/></div><span className="multiplayer-card-info"><strong>{game.name}</strong><Icon name="play" fill="currentColor" size={18}/></span></button>)}</div>}
+  <header className="multiplayer-heading"><h1 id="multiplayer-title">Multiplayer</h1>{games.length>0&&<span className="multiplayer-count">{games.length} live</span>}</header>
+  {!!games.length&&<div className="multiplayer-grid">{games.map(game=><button className="multiplayer-card" key={game.id} onClick={()=>setSelected(game)} aria-label={`Play ${game.name}`}><div className="multiplayer-cover"><GamePreview game={game} paused={!!selected} eager/></div><span className="multiplayer-badge">2P</span><span className="multiplayer-card-info"><strong>{game.name}</strong><span className="multiplayer-play-dot"><Icon name="play" fill="currentColor" size={15}/></span></span></button>)}</div>}
   {loading&&!games.length&&<Loading label="Finding multiplayer games…"/>}
   <Notice error={error} onRetry={()=>load(next)}/>
   {!loading&&!error&&!games.length&&<div className="empty"><h2>No multiplayer games yet.</h2></div>}

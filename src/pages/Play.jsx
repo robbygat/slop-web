@@ -36,7 +36,7 @@ export default function Play({params,search,term,setSearch}){
  const{platform,setPlatform,order,setOrder}=useBrowsePreferences();
  const offlineVault=useOfflineVault();
  const online=useOnlineStatus();
- const[genre,setGenre]=useState('all'),[layout,setLayout]=useState('cards'),[paused,setPaused]=useState(false);
+ const[genre,setGenre]=useState('all');
  const[selected,setSelected]=useState(null),[games,setGames]=useState([]),[next,setNext]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(null),[retry,setRetry]=useState(0),[dailyVersion,setDailyVersion]=useState(0);
  const[recent,setRecent]=useState(readRecent);
  const epoch=useRef(0),pending=useRef(false),continuation=useRef(null);
@@ -92,39 +92,34 @@ export default function Play({params,search,term,setSearch}){
  const headingTitle=search.trim()?`Results for “${search.trim()}”`:isOfflineView?'Saved offline games':genre!=='all'?`${genreLabel} games`:order==='popular'?'Popular games':'Newest games';
  return <div className="brand-home">
   <Hero suspended={!!selected}/>
-  <section className={`game-universe layout-${layout}`} id="discover" aria-labelledby="catalog-title">
+  <section className="game-universe" id="discover" aria-labelledby="catalog-title">
+   <h2 id="catalog-title" className="sr-only">{headingTitle}</h2>
+   <div className="discover-bar">
+    <div className="discover-rail">
+     <div className="discover-sort" role="group" aria-label="Sort games">
+      {[['popular','Popular'],['newest','New']].map(([id,label])=><button key={id} aria-pressed={order===id&&genre!=='offline'} onClick={()=>{setOrder(id);if(genre==='multiplayer'||genre==='offline')setGenre('all');}}>{label}</button>)}
+     </div>
+     <span className="discover-sep" aria-hidden="true"/>
+     <div className="universe-genres" role="group" aria-label="Game genres">
+      {GAME_GENRES.map(([id,label])=><button key={id} aria-pressed={genre===id} onClick={()=>setGenre(id)}>{label}</button>)}
+      <button aria-pressed={genre==='offline'} onClick={()=>setGenre('offline')}>Offline{offlineVault.count>0?` (${offlineVault.count})`:''}</button>
+     </div>
+    </div>
+    <div className="discover-right">
+     <label className="universe-search"><Icon name="search" size={16}/><input type="search" aria-label="Search games" value={term} onChange={e=>setSearch(e.target.value)} placeholder="Search"/></label>
+     {!isMultiplayer&&genre!=='offline'&&<div className="universe-platforms" role="group" aria-label="Game platforms">{GAME_PLATFORMS.map(([id,label])=><button key={id} aria-pressed={platform===id} onClick={()=>setPlatform(id)}>{id==='all'?'All':label}</button>)}</div>}
+     {visibleGames.length>0&&<button type="button" className="random-play-btn" onClick={playRandom} aria-label="Play a random game"><Icon name="shuffle" size={15}/><span>Random</span></button>}
+    </div>
+   </div>
    {!search&&games.length>=3&&<DailyGauntlet games={games} progressVersion={dailyVersion} onPlay={openGame}/>}
-   {recent.length>0&&!search&&<div className="recent-shelf" aria-label="Jump back in">
-    <span className="recent-label">Jump back in</span>
+   {recent.length>0&&!search&&<div className="recent-shelf" aria-label="Recent games">
+    <span className="recent-label">Recent</span>
     <div className="recent-rail">{recent.map(item=>{const cover=previewVideo(item)?.poster||trustedMedia(item.thumb);return <button key={item.id} className="recent-chip" onPointerEnter={()=>warmGame(item)} onClick={()=>{const full=games.find(g=>g.id===item.id)||offlineVault.items.find(g=>g.id===item.id);if(full)openGame(full);else loadGame(item.public_name||item.slug).then(openGame).catch(()=>openGame(item));}}>{cover&&<img src={cover} alt="" loading="lazy" onError={e=>{e.currentTarget.style.display='none';}}/>}<span>{item.name}</span></button>;})}</div>
    </div>}
-   <div className="universe-heading">
-    <h2 id="catalog-title">{headingTitle}</h2>
-    <div className="universe-heading-actions">
-     {visibleGames.length>0&&<button type="button" className="random-play-btn" onClick={playRandom}><Icon name="shuffle" size={16}/><span>Random game</span></button>}
-     <a className="feed-jump-btn" href="/play"><SlopMark/><span>Swipe feed</span></a>
-    </div>
-   </div>
-   <div className="universe-toolbar">
-    <div className="catalog-tabs" role="group" aria-label="Sort games">{[['popular','Popular'],['newest','Newest']].map(([id,label])=><button key={id} aria-pressed={order===id} onClick={()=>{setOrder(id);if(genre==='multiplayer'||genre==='offline')setGenre('all');}}>{label}</button>)}</div>
-    <label className="universe-search"><Icon name="search" size={18}/><input type="search" aria-label="Search games" value={term} onChange={e=>setSearch(e.target.value)} placeholder="Search games"/></label>
-    <div className="grid-controls">
-     <button aria-label={paused?'Play video previews':'Pause video previews'} aria-pressed={paused} onClick={()=>setPaused(v=>!v)}><Icon name={paused?'play':'pause'} size={17}/></button>
-     <button aria-label="Compact game gallery" aria-pressed={layout==='wall'} onClick={()=>setLayout('wall')}><span className="grid-symbol dense"/></button>
-     <button aria-label="Roomier game gallery" aria-pressed={layout==='cards'} onClick={()=>setLayout('cards')}><span className="grid-symbol"/></button>
-    </div>
-   </div>
-   <div className="universe-filters">
-    <div className="universe-genres" role="group" aria-label="Game genres">
-     {GAME_GENRES.map(([id,label])=><button key={id} aria-pressed={genre===id} onClick={()=>setGenre(id)}>{label}</button>)}
-     <button aria-pressed={genre==='offline'} onClick={()=>setGenre('offline')}>Offline{offlineVault.count>0?` (${offlineVault.count})`:''}</button>
-    </div>
-    {!isMultiplayer&&genre!=='offline'&&<div className="universe-platforms" role="group" aria-label="Game platforms">{GAME_PLATFORMS.map(([id,label])=><button key={id} aria-pressed={platform===id} onClick={()=>setPlatform(id)}>{label}</button>)}</div>}
-   </div>
-   {visibleGames.length>0&&<div className="game-wall-scroll" role="region" aria-label={headingTitle}><div className="game-wall">{visibleGames.map(game=><GameCard key={game.id} game={game} onOpen={openGame} paused={paused||!!selected} savedOffline={offlineVault.slugs.has(game.slug)}/>)}</div></div>}
+   {visibleGames.length>0&&<div className="game-wall-scroll" role="region" aria-label={headingTitle}><div className="game-wall">{visibleGames.map(game=><GameCard key={game.id} game={game} onOpen={openGame} paused={!!selected} savedOffline={offlineVault.slugs.has(game.slug)}/>)}</div></div>}
    {loading&&!visibleGames.length&&!isOfflineView&&<div className="game-wall wall-skeleton" role="status" aria-label="Loading games">{Array.from({length:18},(_,i)=><div key={i} className="skeleton-card"/>)}</div>}
    {!isOfflineView&&<Notice error={error} onRetry={()=>games.length?loadMore():setRetry(v=>v+1)}/>}
-   {!loading&&(!error||isOfflineView)&&!visibleGames.length&&<Empty title={genre==='offline'?'No games saved offline yet.':'Nothing here yet.'} action={genre==='offline'?<a className="button" href="/download">Download Top 10 for Offline</a>:<Button onClick={()=>{setSearch('');setPlatform('all');setGenre('all');}}>Show all games</Button>}>{genre==='offline'?'Save any game while playing, or grab the Top 10 flight pack on the Offline page.':'Try another genre, search, or filter.'}</Empty>}
+   {!loading&&(!error||isOfflineView)&&!visibleGames.length&&<Empty title={genre==='offline'?'No games saved offline yet.':'Nothing here yet.'} action={genre==='offline'?<a className="button" href="/download">Download Top 10 for Offline</a>:<Button onClick={()=>{setSearch('');setPlatform('all');setGenre('all');}}>Show all games</Button>}>{genre==='offline'?'Save any game while playing, or grab the Top 10 pack on Downloads.':'Try another genre or search.'}</Empty>}
    {!isOfflineView&&!!visibleGames.length&&next&&<div className="load-more" ref={continuation}><Button variant="secondary" disabled={loading} onClick={()=>loadMore()}>{loading?'Loading more…':'More games'}<Icon name="plus" size={18}/></Button></div>}
   </section>
   {selected&&<GameDetail game={selected} backLabel="Back to Home" onScore={() => setDailyVersion(v=>v+1)} onPrevious={selectedIndex>0?()=>openGame(visibleGames[selectedIndex-1]):undefined} onNext={selectedIndex>=0&&selectedIndex<visibleGames.length-1?()=>openGame(visibleGames[selectedIndex+1]):undefined} onClose={closeGame}/>}

@@ -121,12 +121,12 @@ function SocialSpace({params}) {
   return <div className="social-club">
     <header className="social-topbar">
      <h1>Social</h1>
+     <div className="social-section-tabs" role="group" aria-label="Social section"><button aria-pressed={section==='rivals'} onClick={()=>setSection('rivals')}><Icon name="crown" size={16}/>Crowns</button><button aria-pressed={section==='activity'} onClick={()=>setSection('activity')}><Icon name="social" size={16}/>Activity{hasActivity&&<span className="social-unread-dot" aria-label="New activity"/>}</button><button aria-pressed={section==='people'} onClick={()=>setSection('people')}><Icon name="user" size={16}/>People</button></div>
      <div className="social-topbar-actions">
       <Button variant="small" icon="share" onClick={()=>{if(requireAuth())setSharing(true);}}>Share card</Button>
       <Button variant="small secondary" icon="social" onClick={()=>openMessages()}>Messages</Button>
      </div>
     </header>
-    <div className="social-section-tabs" role="group" aria-label="Social section"><button aria-pressed={section==='rivals'} onClick={()=>setSection('rivals')}><Icon name="crown" size={18}/>Crown board</button><button aria-pressed={section==='activity'} onClick={()=>setSection('activity')}><Icon name="social" size={18}/>Activity{hasActivity&&<span className="social-unread-dot" aria-label="New activity"/>}</button><button aria-pressed={section==='people'} onClick={()=>setSection('people')}><Icon name="user" size={18}/>People</button></div>
     {section==='rivals'&&<CrownBoard user={user} following={following} requireAuth={requireAuth} revision={crownRevision}
       paused={!!person||sharing||messageTarget!==undefined||!!rivalGame} onPlay={setRivalGame}
       onProfile={holder=>openProfile({id:holder.user_id,username:holder.username,slop_look:holder.slop_look})}/>}

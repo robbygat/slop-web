@@ -10,12 +10,12 @@ import {questJourney, questTimeLeft} from '../lib/quest-journey.js';
 import './quests.css';
 import './quest-world.css';
 
-const categories = [['daily', 'Daily'], ['weekly', 'Weekly'], ['starting', 'Starting']];
+const categories = [['daily', 'Daily'], ['weekly', 'Weekly'], ['starting', 'Milestones']];
 const number = value => value.toLocaleString();
 const worlds = {
-  daily: {title: 'Make today count.', copy: 'Fresh goals for your next few games. Come back tomorrow for a new challenge.', art: 'daily-robots', icon: 'daily-energy'},
-  weekly: {title: 'Go after something bigger.', copy: 'A whole week to play, climb, and bring home something good.', art: 'weekly-crown', icon: 'weekly-vault'},
-  starting: {title: 'Your first of many.', copy: 'Make yourself at home. Your first milestones are waiting, with no time limit.', art: 'starter-crew', icon: 'starter-steps'},
+  daily: {title: 'Daily quests', copy: 'Reset every 24h · earn XP and Slop Coins while you play.', art: 'daily-robots', icon: 'daily-energy', reward: 'XP + Slop Coins'},
+  weekly: {title: 'Weekly challenges', copy: 'Bigger goals across the week with larger coin drops.', art: 'weekly-crown', icon: 'weekly-vault', reward: 'Bonus Coins + XP'},
+  starting: {title: 'Starter milestones', copy: 'One-time unlocks for your first runs, remixes, and looks.', art: 'starter-crew', icon: 'starter-steps', reward: 'Exclusive Looks'},
 };
 function friendlyError(error) {
   if (['authentication_required', 'account_changed'].includes(error?.code)) return error;
@@ -34,8 +34,24 @@ function GuestQuests({onSignIn}) {
   const [period, setPeriod] = useState('daily');
   const current = worlds[period];
   return <>
-    <section className="quest-launch"><div><h1>Quests</h1><p>Complete missions across games to earn XP, Slop Coins, and new looks.</p><Button onClick={onSignIn}>Sign in <Icon name="arrow" size={18}/></Button></div><div className="quest-crown-stage"><SlopMark/><RobotPortrait shell="core" face="slop" glow="ocean" className="quest-hero-portrait" alt="Slop character"/></div></section>
-    <section className="quest-trail-picker" aria-label="Explore quests"><div className="quest-trail-tabs" role="group" aria-label="Quest period">{categories.map(([id, label]) => <button key={id} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}<Icon name="arrow" size={17}/></button>)}</div><div className="quest-trail-feature" key={period}><img src={`/assets/quests/${current.art}.webp`} alt=""/><div><h2>{current.title}</h2><p>{current.copy}</p><Button variant="secondary" onClick={onSignIn}>Sign in to start <Icon name="arrow" size={16}/></Button></div></div></section>
+    <header className="quests-topbar">
+      <h1>Quests</h1>
+      <div className="quests-seg" role="group" aria-label="Quest period">
+        {categories.map(([id, label]) => <button key={id} aria-pressed={period === id} onClick={() => setPeriod(id)}>{label}</button>)}
+      </div>
+    </header>
+    <section className="quest-spotlight" key={period} aria-label={current.title}>
+      <div className="quest-spotlight-art"><img src={`/assets/quests/${current.art}.webp`} alt=""/></div>
+      <div className="quest-spotlight-body">
+        <span className="quest-reward-chip"><Icon name="coins" size={14}/>{current.reward}</span>
+        <h2>{current.title}</h2>
+        <p>{current.copy}</p>
+        <div className="quest-spotlight-actions">
+          <Button onClick={onSignIn}>Sign in to track quests <Icon name="arrow" size={16}/></Button>
+          <a className="button secondary" href="/play">Jump into games</a>
+        </div>
+      </div>
+    </section>
   </>;
 }
 

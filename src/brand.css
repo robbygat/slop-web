@@ -4,11 +4,11 @@
 @font-face{font-family:'IBM Plex Mono';src:url('/assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
 @font-face{font-family:'Slop Sans';src:url('/assets/fonts/SlopSans-Latin.woff2') format('woff2');font-style:normal;font-weight:100 1000;font-display:swap}
 
-:root,:root[data-theme=light]{
+:root,:root[data-theme=dark]{
   --blue-950:#001e4c;
   --blue-850:#0c2e66;
   --blue-700:#1e4a86;
-  --blue-500:#3f81c3;
+  --blue-500:#2e6ec0;
   --blue-400:#61a6e4;
   --blue-200:#9bcaf4;
   --blue-100:#bfe0fa;
@@ -16,25 +16,27 @@
   --lime:#c5f564;
   --lime-hover:#d4ff7a;
   --lime-ink:#001e4c;
+  --gold:#f6d17b;
 
-  --bg:#ffffff;
-  --surface:#f5f7fa;
-  --ink:#0a0d10;
-  --soft:#5b6572;
-  --muted:#5b6572;
-  --line:rgba(10,13,16,.11);
-  --field:#eef2f7;
-  --hover:#e3ebf5;
-  --orange:#3f81c3;
-  --accent:#3f81c3;
+  /* Exact slop-mobile 4-tier oceanic obsidian elevation ramp */
+  --bg:#0a101b;
+  --surface:#111b2d;
+  --field:#192740;
+  --hover:#233552;
+  --ink:#f6f8fc;
+  --soft:#9fb3ce;
+  --muted:#9fb3ce;
+  --line:rgba(255,255,255,.09);
+  --orange:#61a6e4;
+  --accent:#2e6ec0;
   --accent-bright:#61a6e4;
   --accent-soft:#bfe0fa;
-  --accent-ink:#001e4c;
-  --mint:#e8f1fb;
-  --lavender:#edf2fa;
-  --peach:#f0f5fc;
-  --shadow:0 8px 30px rgba(0,20,56,.06);
-  --button-bg:#001e4c;
+  --accent-ink:#bfe0fa;
+  --mint:rgba(46,110,192,.22);
+  --lavender:#14223a;
+  --peach:#15243e;
+  --shadow:0 14px 40px rgba(0,0,0,.38);
+  --button-bg:#2e6ec0;
   --button-ink:#ffffff;
   --font:'Outfit','Slop Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -46,26 +48,26 @@
   -moz-osx-font-smoothing:grayscale;
 }
 
-:root[data-theme=dark]{
-  --bg:#060d18;
-  --surface:#0d192b;
-  --ink:#f4f8fc;
-  --soft:#94a9c4;
-  --muted:#94a9c4;
-  --line:rgba(191,224,250,.14);
-  --field:#12223a;
-  --hover:#192e4d;
-  --orange:#61a6e4;
-  --accent:#61a6e4;
-  --accent-bright:#8ac1f2;
+:root[data-theme=light]{
+  --bg:#edf5ff;
+  --surface:#f8fbff;
+  --field:#e4eefc;
+  --hover:#d7e6fa;
+  --ink:#14223b;
+  --soft:#52637c;
+  --muted:#52637c;
+  --line:rgba(20,34,59,.11);
+  --orange:#2e6ec0;
+  --accent:#2e6ec0;
+  --accent-bright:#3f81c3;
   --accent-soft:#bfe0fa;
-  --accent-ink:#bfe0fa;
-  --mint:#112645;
-  --lavender:#142848;
-  --peach:#10223d;
-  --shadow:0 8px 30px rgba(0,0,0,.28);
-  --button-bg:#61a6e4;
-  --button-ink:#031126;
+  --accent-ink:#001e4c;
+  --mint:#dcebfa;
+  --lavender:#e7f0fb;
+  --peach:#e8f1fb;
+  --shadow:0 10px 30px rgba(0,20,56,.07);
+  --button-bg:#001e4c;
+  --button-ink:#ffffff;
   color:var(--ink);
   background:var(--bg);
 }
@@ -119,8 +121,8 @@ details p{margin:12px 0}
 
 /* Core Buttons, Chips & Links */
 .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--button-bg);color:var(--button-ink);border:1px solid transparent;border-radius:999px;min-height:46px;padding:12px 22px;font-size:14px;font-weight:600;box-shadow:none;white-space:nowrap;transition:transform .16s ease,background-color .16s ease,border-color .16s ease}
-.button:hover:not(:disabled){background:#133873;transform:translateY(-1px)}
-:root[data-theme=dark] .button:hover:not(:disabled){background:#7ab8ee}
+.button:hover:not(:disabled){background:#3f81c3;transform:translateY(-1px)}
+:root[data-theme=light] .button:hover:not(:disabled){background:#133873}
 .button.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .button.secondary{background:transparent;border-color:var(--line);color:var(--ink)}
 .button.secondary:hover:not(:disabled){background:var(--hover);border-color:var(--blue-500)}
@@ -169,7 +171,7 @@ details p{margin:12px 0}
 
 /* App Shell & Navigation Helpers */
 .app-shell{margin:0;max-width:none;padding-bottom:80px}
-.main{max-width:1400px;margin:0 auto;padding:36px 4.5vw 64px;min-height:calc(100svh - 200px);outline:0}
+.main{max-width:1380px;margin:0 auto;padding:24px clamp(18px,4vw,52px) 56px;min-height:calc(100svh - 180px);outline:0}
 .main.page-home{max-width:none;padding:0}
 .footer-brand{display:flex!important;align-items:center;gap:10px;color:var(--ink);font-size:20px;font-weight:600;letter-spacing:-.025em}
 .footer-brand svg{width:28px;height:28px}

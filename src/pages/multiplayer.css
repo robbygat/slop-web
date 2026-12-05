@@ -1,12 +1,16 @@
-.multiplayer-page{max-width:1100px;margin:12px auto 40px;min-height:55vh}
-.multiplayer-heading{margin-bottom:32px}
-.multiplayer-heading h1{font-size:clamp(34px,5vw,58px)}
-.multiplayer-heading p{margin-top:12px;font-size:15px}
-.multiplayer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:28px;align-items:start}
-.multiplayer-card{width:100%;max-width:340px;padding:0;text-align:left;overflow:hidden;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink)}
-.multiplayer-card:hover{border-color:var(--soft)}
-.multiplayer-cover{position:relative;aspect-ratio:9/12;overflow:hidden}
-.multiplayer-card-info{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px}
-.multiplayer-card-info strong{font-size:20px;overflow-wrap:anywhere}
-.multiplayer-card-info svg{flex-shrink:0}
-@media(max-width:600px){.multiplayer-page{margin-top:6px}.multiplayer-heading{margin-bottom:24px}.multiplayer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.multiplayer-card{border-radius:16px}.multiplayer-card-info{padding:14px 12px;gap:6px}.multiplayer-card-info strong{font-size:16px}}
+.multiplayer-page{max-width:1360px;margin:0 auto 40px;min-height:55vh}
+.multiplayer-heading{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+.multiplayer-heading h1{font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;margin:0}
+.multiplayer-count{padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--soft);font-size:12px;font-weight:600}
+.multiplayer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;align-items:stretch}
+.multiplayer-card{position:relative;display:block;width:100%;aspect-ratio:9/14;padding:0;text-align:left;overflow:hidden;border:1px solid rgba(255,255,255,.08);border-radius:18px;background:#111b2d;color:#ffffff;cursor:pointer;transition:transform 200ms cubic-bezier(.2,.8,.2,1),border-color 180ms ease,box-shadow 200ms ease}
+.multiplayer-card:hover{transform:translateY(-4px);border-color:rgba(97,166,228,.55);box-shadow:0 20px 40px -10px rgba(0,0,0,.55)}
+.multiplayer-cover{position:absolute;inset:0;background:linear-gradient(150deg,#162642,#0c1526)}
+.multiplayer-cover .game-preview{position:absolute;inset:0;width:100%;height:100%}
+.multiplayer-cover .game-preview>img,.multiplayer-cover .game-preview>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.multiplayer-badge{position:absolute;top:11px;left:11px;z-index:2;padding:3px 9px;border-radius:999px;background:rgba(10,16,27,.78);backdrop-filter:blur(8px);border:1px solid rgba(197,245,100,.4);color:#c5f564;font-size:11px;font-weight:700}
+.multiplayer-card-info{position:absolute;inset:auto 0 0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:42px 14px 14px;background:linear-gradient(180deg,rgba(6,13,24,0) 0%,rgba(6,13,24,.92) 82%)}
+.multiplayer-card-info strong{font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.15;color:#ffffff;overflow-wrap:anywhere}
+.multiplayer-play-dot{width:32px;height:32px;border-radius:50%;background:#c5f564;color:#001e4c;display:grid;place-items:center;flex:none;transition:transform 160ms ease}
+.multiplayer-card:hover .multiplayer-play-dot{transform:scale(1.08)}
+@media(max-width:680px){.multiplayer-heading{margin-bottom:14px}.multiplayer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.multiplayer-card{border-radius:14px}.multiplayer-card-info{padding:28px 10px 10px}.multiplayer-card-info strong{font-size:14px}.multiplayer-play-dot{width:28px;height:28px}}

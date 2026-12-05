@@ -3,7 +3,7 @@ import {previewVideo,trustedMedia} from '../lib/contracts.js';
 import {previewPool} from '../lib/preview-pool.js';
 import RobotPortrait from './RobotPortrait.jsx';
 
-export default function GamePreview({game,paused=false}) {
+export default function GamePreview({game,paused=false,eager=false}) {
   const root=useRef(null),video=useRef(null),pause=useRef(paused),sync=useRef(()=>{});
   const resumeTime=useRef(0),frameCallback=useRef(null);
   const [active,setActive]=useState(false),[resident,setResident]=useState(false);
@@ -74,7 +74,7 @@ export default function GamePreview({game,paused=false}) {
   }
   const ready=frameSource===src&&!failed;
   return <div className={`game-preview ${ready?'is-ready':''} ${active&&ready?'is-moving':''}`} ref={root}>
-    {poster&&!posterFailed?<img src={poster} alt="" loading="lazy" decoding="async" onError={()=>setPosterFailed(true)}/>:<RobotPortrait shell="coin-op" alt=""/>}
+    {poster&&!posterFailed?<img src={poster} alt="" loading={eager?'eager':'lazy'} decoding="async" onError={()=>setPosterFailed(true)}/>:<RobotPortrait shell="coin-op" alt=""/>}
     {src&&resident&&!failed&&<video key={src} ref={video} src={src} muted loop playsInline preload="metadata" aria-hidden="true" disablePictureInPicture onPlaying={reveal} onLoadedMetadata={()=>{const node=video.current;if(node&&resumeTime.current>0&&Number.isFinite(node.duration))node.currentTime=resumeTime.current%node.duration;}} onTimeUpdate={()=>{resumeTime.current=video.current?.currentTime||0;}} onError={()=>setFailed(true)}/>}
   </div>;
 }

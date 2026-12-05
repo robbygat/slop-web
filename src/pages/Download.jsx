@@ -13,10 +13,10 @@ export default function Download(){
  const [selected,setSelected]=useState(null);
  return <div className="download-page">
   <header className="download-heading">
-   <img className="download-badge" src="/assets/brand/slop-badge-512.png" width="112" height="112" alt="Slop"/>
+   <img className="download-badge" src="/assets/brand/slop-badge-512.png" width="72" height="72" alt="Slop"/>
    <div>
-    <h1>Get Slop &amp; play offline.</h1>
-    <p>Install on iPhone or Android, or save games directly to this device for flights, subways, and zero-signal sessions.</p>
+    <h1>Get Slop</h1>
+    <p>Install the mobile app or save games to play offline right here.</p>
    </div>
   </header>
   <OfflineLibraryPanel onPlay={setSelected}/>
