@@ -1,21 +1,25 @@
-import React from 'react';
+import React,{useState} from 'react';
 import {Icon} from '../components/Icon.jsx';
 import {appStoreUrl,playStoreUrl} from '../components/DownloadLinks.jsx';
 import {useAndroidRelease} from '../components/useAndroidRelease.js';
+import OfflineLibraryPanel from '../components/OfflineLibraryPanel.jsx';
+import {GameDetail} from './Play.jsx';
 import './download.css';
 export const appStore=appStoreUrl;
 export const playStore=playStoreUrl;
 
 export default function Download(){
  const release=useAndroidRelease();
+ const [selected,setSelected]=useState(null);
  return <div className="download-page">
   <header className="download-heading">
    <img className="download-badge" src="/assets/brand/slop-badge-512.png" width="112" height="112" alt="Slop"/>
    <div>
-    <h1>Get Slop.</h1>
-    <p>One account across web, iPhone, and Android.</p>
+    <h1>Get Slop &amp; play offline.</h1>
+    <p>Install on iPhone or Android, or save games directly to this device for flights, subways, and zero-signal sessions.</p>
    </div>
   </header>
+  <OfflineLibraryPanel onPlay={setSelected}/>
   <div className="download-options">
    <section className="download-platform">
     <h2>iPhone</h2>
@@ -34,5 +38,6 @@ export default function Download(){
     </details>
    </section>
   </div>
+  {selected&&<GameDetail game={selected} backLabel="Back to Downloads" onClose={()=>setSelected(null)}/>}
  </div>;
 }

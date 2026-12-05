@@ -36,6 +36,8 @@ const appRoutes=[
  ['you','Your profile · Slop','Manage your Slop character, published games, and favorites.'],
  ['settings','Settings · Slop','Manage your Slop account settings.'],
  ['download','Get Slop · Slop','Play, share, and make AI games on web, iPhone, and Android.'],
+ ['offline','Play Offline · Slop','Download Slop games to your device and play anywhere without Wi-Fi or cell service.'],
+ ['embed','Play on Slop · Slop','Play community-made AI games embedded from Slop.'],
 ];
 for(const [segment,title,description] of appRoutes){
  const dir=resolve(out,segment);

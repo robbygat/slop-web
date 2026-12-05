@@ -5,6 +5,9 @@ import {BUILD_IDEA_KEY} from './lib/build-draft.js';
 import {oauthCallbackUrl} from './lib/pairing-contracts.js';
 import {claimDeviceSaves} from './lib/persist-runtime.js';
 import {gameAuthReturnRoute,clearGameAuthReturn,saveGameAuthReturn,consumeGameAuthReturn} from './lib/auth-game-return.js';
+import {saveGuestScoreClaim,consumeGuestScoreClaim,clearGuestScoreClaim} from './lib/guest-score-claim.js';
+import {flushOfflineScores} from './lib/offline-scores.js';
+import {scoreRun} from './lib/leaderboard.js';
 import {navigate} from './lib/router.js';
 import {Button,Modal,Notice} from './components/ui.jsx';
 import {Icon} from './components/Icon.jsx';
@@ -17,8 +20,18 @@ export const useAuth=()=>useContext(AuthContext);
 export function AuthProvider({children}){
  const[session,setSession]=useState(null),[ready,setReady]=useState(false),[profile,setProfile]=useState(null),[login,setLogin]=useState(false),[profileVersion,setProfileVersion]=useState(0),[authError,setAuthError]=useState(null),[sessionEnded,setSessionEnded]=useState(false);
  const[loginGameRoute,setLoginGameRoute]=useState(null);
- const openLogin=options=>{clearGameAuthReturn();setLoginGameRoute(gameAuthReturnRoute(options?.gameSlug));setLogin(true);};
- const closeLogin=()=>{clearGameAuthReturn();setLoginGameRoute(null);setLogin(false);};
+ const[claimToast,setClaimToast]=useState('');
+ const openLogin=options=>{
+  clearGameAuthReturn();
+  if(options?.gameSlug&&Number.isSafeInteger(options?.score)&&options.score>0){
+   saveGuestScoreClaim({gameSlug:options.gameSlug,gameName:options.gameName,score:options.score});
+  }else{
+   clearGuestScoreClaim();
+  }
+  setLoginGameRoute(gameAuthReturnRoute(options?.gameSlug));
+  setLogin(true);
+ };
+ const closeLogin=()=>{clearGameAuthReturn();clearGuestScoreClaim();setLoginGameRoute(null);setLogin(false);};
  useEffect(()=>{
   let alive=true,eventSeen=false,pairingReturned=false;
   const apply=(s,event)=>{if(!alive)return;syncSession(s);setSession(s);setReady(true);setAuthError(null);
@@ -46,7 +59,33 @@ export function AuthProvider({children}){
   return()=>{alive=false;resolver.cancel();removeInvalid();subscription.unsubscribe();window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',focus);};
  },[]);
  useEffect(()=>{let alive=true;setProfile(null);if(session?.user?.id)result(supabase.from('profiles').select('id,username,display_name,avatar_url,bio,slop_look,profile_banner_id').eq('id',session.user.id).maybeSingle()).then(p=>{if(alive)setProfile(p);}).catch(()=>{});return()=>{alive=false;};},[session?.user?.id,profileVersion]);
- useEffect(()=>{if(ready&&session?.user&&!session.user.is_anonymous)void claimDeviceSaves().catch(()=>{});},[ready,session?.user?.id]);
+ useEffect(()=>{
+  if(!ready||!session?.user||session.user.is_anonymous)return;
+  void claimDeviceSaves().catch(()=>{});
+  let alive=true;
+  const syncPending=async()=>{
+   const claimed=consumeGuestScoreClaim();
+   if(claimed){
+    try{
+     const receipt=await scoreRun(claimed.gameSlug).finish(claimed.score);
+     if(alive&&receipt?.state==='saved')setClaimToast(`Saved your ${claimed.score.toLocaleString()} in ${claimed.gameName} to the leaderboard!`);
+    }catch{}
+   }
+   const offline=await flushOfflineScores(item=>scoreRun(item.gameSlug).finish(item.score)).catch(()=>({synced:0}));
+   if(alive&&offline.synced>0){
+    setClaimToast(`Synced ${offline.synced} offline ${offline.synced===1?'score':'scores'} to the leaderboard!`);
+   }
+  };
+  void syncPending();
+  const onOnline=()=>{void syncPending();};
+  window.addEventListener('online',onOnline);
+  return()=>{alive=false;window.removeEventListener('online',onOnline);};
+ },[ready,session?.user?.id]);
+ useEffect(()=>{
+  if(!claimToast)return;
+  const t=setTimeout(()=>setClaimToast(''),5200);
+  return()=>clearTimeout(t);
+ },[claimToast]);
  useEffect(()=>{
   if(!session||session.user.is_anonymous)return;
   setLogin(false);
@@ -55,7 +94,7 @@ export function AuthProvider({children}){
   if(loginGameRoute){navigate(loginGameRoute,{replace:true});setLoginGameRoute(null);}
  },[session,loginGameRoute]);
  const user=session&&!session.user.is_anonymous?session.user:null;
- return <AuthContext value={{user,session,ready,profile,refreshProfile:()=>setProfileVersion(v=>v+1),signIn:openLogin,requireAuth:()=>{if(user)return true;openLogin();return false;},signOut:safeSignOut}}>{authError&&<Notice error={authError} onRetry={()=>window.location.reload()}/>}{children}{login&&<AuthDialog sessionEnded={sessionEnded} gameReturnRoute={loginGameRoute} onSignedIn={()=>setLogin(false)} onClose={closeLogin}/>}</AuthContext>;
+ return <AuthContext value={{user,session,ready,profile,refreshProfile:()=>setProfileVersion(v=>v+1),signIn:openLogin,requireAuth:()=>{if(user)return true;openLogin();return false;},signOut:safeSignOut}}>{authError&&<Notice error={authError} onRetry={()=>window.location.reload()}/>}{children}{claimToast&&<div className="guest-claim-toast" role="status"><Icon name="crown" size={16}/><span>{claimToast}</span><button type="button" onClick={()=>setClaimToast('')} aria-label="Dismiss"><Icon name="close" size={14}/></button></div>}{login&&<AuthDialog sessionEnded={sessionEnded} gameReturnRoute={loginGameRoute} onSignedIn={()=>setLogin(false)} onClose={closeLogin}/>}</AuthContext>;
 }
 export function AuthDialog({onClose,onSignedIn=onClose,sessionEnded=false,gameReturnRoute=null}){
  const[mode,setMode]=useState('signin'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[showPassword,setShowPassword]=useState(false),[error,setError]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
@@ -75,7 +114,7 @@ export function AuthDialog({onClose,onSignedIn=onClose,sessionEnded=false,gameRe
   const r=await supabase.auth.signInWithPassword({email:email.trim(),password});if(!r.error&&alive.current)onSignedIn();return r;
  });}
  return <Modal title="Your Slop account" onClose={onClose} className="auth-modal player-auth">
-  <div className="auth-layout"><aside className="auth-world" aria-label="Your place in Slop"><div className="auth-character-scene" aria-hidden="true"><span className="auth-orbit"/><RobotPortrait shell="core" face="slop" glow="ocean" animated className="auth-main-character" alt=""/><RobotPortrait shell="neko" animated className="auth-friend-character" alt=""/><span className="auth-crown"><Icon name="crown" size={35}/></span></div><div className="auth-world-copy"><h3>One account.<br/>Every screen.</h3><p>Save your scores, claim crowns, and ship games across web, iOS, and Android.</p><ul><li><Icon name="crown" size={17}/>Chase the crown</li><li><Icon name="heart" size={17}/>Sync favorites &amp; saves</li><li><Icon name="code" size={17}/>Ship with Slop MCP</li></ul></div></aside>
+  <div className="auth-layout"><aside className="auth-world" aria-label="Your place in Slop"><div className="auth-character-scene" aria-hidden="true"><span className="auth-orbit"/><RobotPortrait shell="core" face="slop" glow="ocean" animated className="auth-main-character" alt=""/><RobotPortrait shell="neko" animated className="auth-friend-character" alt=""/><span className="auth-crown"><Icon name="crown" size={35}/></span></div><div className="auth-world-copy"><h3>One account.<br/>Every screen.</h3><p>Save your scores, claim crowns, and ship games across web, iOS, and Android.</p><ul><li><Icon name="crown" size={17}/>Chase the crown</li><li><Icon name="heart" size={17}/>Sync favorites &amp; saves</li><li><Icon name="remix" size={17}/>Make &amp; remix games</li></ul></div></aside>
   <section className="auth-form-panel">
    {mode!=='reset'&&<div className="auth-mode-tabs" role="group" aria-label="Account access"><button type="button" aria-pressed={mode==='signin'} disabled={busy} onClick={()=>changeMode('signin')}>Sign in</button><button type="button" aria-pressed={mode==='signup'} disabled={busy} onClick={()=>changeMode('signup')}>Create account</button></div>}
    <h3>{mode==='reset'?'Let’s get you back in.':mode==='signup'?'Make it yours.':'Welcome back.'}</h3><p className="auth-intro">{sessionEnded?'Your session ended. Sign in again to continue.':mode==='reset'?'We’ll send a link to reset your password.':mode==='signup'?'Your games, your character, your next crown.': 'Use the same account as the Slop app.'}</p>

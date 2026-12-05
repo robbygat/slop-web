@@ -11,8 +11,10 @@ import PlayerPass from '../components/PlayerPass.jsx';
 import PlayerCardShare from '../components/PlayerCardShare.jsx';
 
 import SlopCustomizer from '../components/SlopCustomizer.jsx';
+import OfflineLibraryPanel from '../components/OfflineLibraryPanel.jsx';
+import {listEarnedBadges} from '../lib/score-badges.js';
 import {Icon} from '../components/Icon.jsx';
-import {navigate} from '../lib/router.js';
+import {gamePath,navigate} from '../lib/router.js';
 import {GameCard,GameDetail} from './Play.jsx';
 
 function BackgroundPicker({inventory,onEquipped,onClose}){
@@ -44,12 +46,20 @@ export default function You(){
  const stats=useAsync(()=>user?loadProfileStats():Promise.resolve(null),[user?.id]);
  const equippedId=inventory.data?.equippedId||profile?.profile_banner_id||'banner-living-gel';
  function equipped(receipt){inventory.setData(receipt);refreshProfile();setMessage('Background updated.');setPicker(false);}
- if(!user)return <div className="profile-welcome"><PlayerPass guest profile={{profile_banner_id:'banner-soft-orbit'}}/><div className="profile-welcome-copy"><h2>Make it<br/>yours.</h2><p>Your character, your favorite games, and your crowns.</p><Button onClick={signIn}>Sign in <Icon name="arrow" size={18}/></Button><nav className="profile-welcome-links" aria-label="Explore Slop"><a href="/shop">Shop &amp; wardrobe <Icon name="arrow" size={17}/></a><a href="/quests">Quests <Icon name="arrow" size={17}/></a><a href="/multiplayer">Multiplayer <Icon name="arrow" size={17}/></a><a href="/social">Meet players <Icon name="arrow" size={17}/></a></nav></div></div>;
+ const badges=listEarnedBadges();
+ if(!user)return <div className="you-guest-wrap"><div className="profile-welcome"><PlayerPass guest profile={{profile_banner_id:'banner-soft-orbit'}}/><div className="profile-welcome-copy"><h2>Make it<br/>yours.</h2><p>Your character, your favorite games, and your crowns.</p><Button onClick={signIn}>Sign in <Icon name="arrow" size={18}/></Button><nav className="profile-welcome-links" aria-label="Explore Slop"><a href="/shop">Shop &amp; wardrobe <Icon name="arrow" size={17}/></a><a href="/quests">Quests <Icon name="arrow" size={17}/></a><a href="/multiplayer">Multiplayer <Icon name="arrow" size={17}/></a><a href="/download">Offline downloads <Icon name="arrow" size={17}/></a></nav></div></div>
+  {badges.length>0&&<section className="profile-badges-shelf"><h3>Earned score badges</h3><div className="profile-badges-row">{badges.map(b=><a className="profile-badge-card" key={b.slug} href={gamePath(b.slug)}><Icon name="crown" size={16}/><div><strong>{b.label}</strong><small>{b.name} · {b.score.toLocaleString()}</small></div></a>)}</div></section>}
+  <OfflineLibraryPanel compact onPlay={setSelected}/>
+  {selected&&<GameDetail game={selected} onClose={()=>setSelected(null)}/>}
+ </div>;
  const identity={...profile,id:user.id,slop_look:savedLook||profile?.slop_look,profile_banner_id:equippedId};
  const paused=picker||customizing||sharing||!!selected;
  return <><div className="player-space">
   <PlayerPass profile={identity} own paused={paused} onWorld={()=>setPicker(true)} stats={['games','followers','following'].map(key=>[key[0].toUpperCase()+key.slice(1),stats.loading||stats.error?null:stats.data?.[key]])} actions={<><Button icon="sliders" onClick={()=>setCustomizing(true)}>Customize your Slop</Button><Button variant="secondary" icon="share" onClick={()=>setSharing(true)}>Share card</Button></>}><div className="player-pass-tools"><a href="/shop"><Icon name="shop" size={16}/>Wardrobe</a><a href="/quests"><Icon name="quest" size={16}/>Quests</a><a href="/multiplayer"><Icon name="social" size={16}/>Multiplayer</a><a href="/settings"><Icon name="settings" size={16}/>Edit profile</a></div></PlayerPass>
-  <div className="player-space-content"><h2>Your games.</h2><Notice error={stats.error} onRetry={stats.refresh}/>{message&&<p role="status" className="success">{message}</p>}<ProfileShelf owner={user.id} onOpen={setSelected} paused={paused}/></div>
+  <div className="player-space-content">
+   {badges.length>0&&<section className="profile-badges-shelf"><h3>Earned score badges</h3><div className="profile-badges-row">{badges.map(b=><a className="profile-badge-card" key={b.slug} href={gamePath(b.slug)}><Icon name="crown" size={16}/><div><strong>{b.label}</strong><small>{b.name} · {b.score.toLocaleString()}</small></div></a>)}</div></section>}
+   <OfflineLibraryPanel compact onPlay={setSelected}/>
+   <h2>Your games.</h2><Notice error={stats.error} onRetry={stats.refresh}/>{message&&<p role="status" className="success">{message}</p>}<ProfileShelf owner={user.id} onOpen={setSelected} paused={paused}/></div>
  </div>
  {sharing&&<PlayerCardShare profile={identity} onClose={()=>setSharing(false)}/>}
  {customizing&&<SlopCustomizer key={user.id} owner={user.id} onClose={()=>setCustomizing(false)} onSaved={look=>{setSavedLook(look);refreshProfile();setCustomizing(false);setMessage('Slop saved. Your look updates in the app, too.');}}/>}

@@ -1,0 +1,47 @@
+{
+  "name": "Slop — Instant Playable AI Games",
+  "short_name": "Slop",
+  "description": "Play, share, download for offline, and make AI games right here.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#001e4c",
+  "background_color": "#060d18",
+  "icons": [
+    {
+      "src": "/assets/brand/slop-badge-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-slop-cobalt.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Play feed",
+      "short_name": "Play",
+      "url": "/play"
+    },
+    {
+      "name": "Make a game",
+      "short_name": "Create",
+      "url": "/create"
+    },
+    {
+      "name": "Saved offline",
+      "short_name": "Offline",
+      "url": "/download"
+    }
+  ]
+}

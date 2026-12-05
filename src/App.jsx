@@ -7,6 +7,8 @@ import {flushPersistentPlayers} from './lib/persist-runtime.js';
 import Play from './pages/Play.jsx';
 import {DESKTOP_TABS,PLAYER_TABS} from './lib/player-navigation.js';
 import {isSpaHref,navigate,parseRoute,routeHref} from './lib/router.js';
+import {useOnlineStatus} from './lib/pwa.js';
+import {useOfflineVault} from './lib/offline-vault.js';
 
 class RouteErrorBoundary extends Component {
  constructor(props){super(props);this.state={error:null};}
@@ -21,6 +23,7 @@ class RouteErrorBoundary extends Component {
 }
 
 const Feed=lazy(()=>import('./pages/Feed.jsx'));
+const Embed=lazy(()=>import('./pages/Embed.jsx'));
 const Multiplayer=lazy(()=>import('./pages/Multiplayer.jsx'));
 const Invite=lazy(()=>import('./pages/Invite.jsx'));
 const Quests=lazy(()=>import('./pages/Quests.jsx')),Connect=lazy(()=>import('./pages/Connect.jsx')),Social=lazy(()=>import('./pages/Social.jsx')),Shop=lazy(()=>import('./pages/Shop.jsx')),You=lazy(()=>import('./pages/You.jsx')),Download=lazy(()=>import('./pages/Download.jsx')),Settings=lazy(()=>import('./pages/You.jsx').then(m=>({default:m.Settings})));
@@ -38,6 +41,8 @@ export default function App(){
  const[route,setRoute]=useState(resolveCurrentRoute),[search,setSearch]=useState(''),[term,setTerm]=useState(''),[routeError,setRouteError]=useState(null);
  const[feedPlaying,setFeedPlaying]=useState(false);
  const{user,profile,signIn}=useAuth();
+ const online=useOnlineStatus();
+ const offlineVault=useOfflineVault();
 
  useEffect(()=>{
   let revision=0,alive=true;
@@ -85,9 +90,13 @@ export default function App(){
 
  const mobileDock=<nav className={`mobile-dock ${route.path==='feed'?'is-feed':''} ${feedPlaying?'is-hidden':''}`} aria-label="Mobile navigation">{PLAYER_TABS.map(([id,label,icon])=><a href={routeHref(id)} key={id} className={`nav-item ${route.path===id?'active':''} nav-${id}`} aria-label={label} title={label} aria-current={route.path===id?'page':undefined}><span className="nav-icon"><NavIcon name={icon}/></span><span className="nav-label">{label}</span></a>)}</nav>;
 
+ if(route.path==='embed'){
+  return <RouteErrorBoundary resetKey={route.params.toString()}><Suspense fallback={<Loading/>}><Embed params={route.params}/></Suspense></RouteErrorBoundary>;
+ }
  const ownerKey=user?.id||'guest';
  return <>
   <a className="skip-link" href="#main" onClick={e=>{e.preventDefault();document.getElementById('main')?.focus();}}>Skip to content</a>
+  {!online&&<div className="offline-mode-banner" role="status"><span>Offline mode · {offlineVault.count} saved {offlineVault.count===1?'game':'games'} ready to play</span><a href="/download">Manage offline</a></div>}
   {routeError&&<Notice error={routeError}/>}
   <div className={`app-shell slop-app ${route.path==='feed'?'is-playing':''}`}>
    {route.path!=='feed'&&<BrandHeader user={user} profile={profile} signIn={signIn} navigation={desktopNav}/>}

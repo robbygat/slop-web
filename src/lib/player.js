@@ -5,6 +5,7 @@ import {installGameStorage} from './player-storage.js';
 import {installLegacyKeyboard,legacyControlSpec,auditedCursorStyle} from './player-input.js';
 import {persistentAssetCache} from './persist-assets.js';
 import {preparePersistentDocument} from './persist-document.js';
+import {getOfflineGameByUrl} from './offline-vault.js';
 export {gamePolicy,acceptPlayerEvent} from './player-contracts.js';
 const prefetched=new Map();
 const PREFETCH_LIMIT=6,PREFETCH_TTL=180000;
@@ -36,8 +37,13 @@ export function prefetchDocument(url){
 export async function loadDocument(url,{signal,preview=false,persistent=false,manifest,matchExpected=false}={}){
  if(!trustedEntry(url,{preview}))throw new Error('This game URL is not trusted.');
  const useCache=persistent&&!preview;
- let bytes=null;
- if(useCache){
+ let bytes=null,offlineHit=null;
+ if(!preview&&!useCache){
+  offlineHit=await getOfflineGameByUrl(url).catch(()=>null);
+ }
+ if(offlineHit?.html){
+  bytes=new TextEncoder().encode(offlineHit.html);
+ }else if(useCache){
   const cached=await persistentAssetCache.get({entry:url,path:'index.html',manifest,signal});
   if(cached)bytes=new Uint8Array(cached instanceof ArrayBuffer?cached:await new Response(cached).arrayBuffer());
  }else if(!preview){
@@ -62,7 +68,7 @@ export async function loadDocument(url,{signal,preview=false,persistent=false,ma
  const referrer=doc.createElement('meta');referrer.name='referrer';referrer.content='no-referrer';
  const boot=doc.createElement('script');boot.textContent=`${preview?'window.__slopPreviewCapture=true;\n':''}${matchExpected?"Object.defineProperty(window,'__slopMatchExpected',{value:true,writable:false,configurable:false});\n":''}Object.defineProperty(window,'__slopPersistAssets',{value:Object.freeze({base:${JSON.stringify(base)}}),writable:false,configurable:false});\n(${installGameStorage.toString()})();\n(${installLegacyKeyboard.toString()})(${JSON.stringify(legacyControlSpec(url))});\n${bootstrap}`;
  const platform=[];
- if(persistent){const engine=doc.createElement('script');engine.textContent=(await loadThreeEngine(signal)).replace(/<\/script/gi,'<\\/script');platform.push(engine);}
+ if(persistent||offlineHit?.usesThree){const engine=doc.createElement('script');engine.textContent=(await loadThreeEngine(signal)).replace(/<\/script/gi,'<\\/script');platform.push(engine);}
  const view=doc.createElement('meta');view.name='viewport';view.content='width=device-width,initial-scale=1,viewport-fit=cover';
  const cursorCss=auditedCursorStyle(url);if(cursorCss){const style=doc.createElement('style');style.textContent=cursorCss;doc.head.append(style);}
  doc.head.prepend(policy,referrer,view,boot,...platform);

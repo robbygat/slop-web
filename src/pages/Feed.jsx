@@ -22,6 +22,9 @@ import GamePreview from '../components/GamePreview.jsx';
 import {GamePlayer} from '../components/GamePlayer.jsx';
 import RobotPortrait from '../components/RobotPortrait.jsx';
 import PersistentContinueBadge from '../components/PersistentContinueBadge.jsx';
+import OfflineGameButton from '../components/OfflineGameButton.jsx';
+import RemixTreeModal from '../components/RemixTreeModal.jsx';
+import {savePendingRemix} from '../lib/remix-mutators.js';
 import {useBrowsePreferences} from '../components/useBrowsePreferences.js';
 import {GameDetail} from './Play.jsx';
 import './feed.css';
@@ -42,7 +45,7 @@ export default function Feed({onPlayingChange}){
  const [filters,setFilters]=useState(false);
  const [games,setGames]=useState(initial?.games||[]),[active,setActive]=useState(initial?.active||null);
  const [playingId,setPlayingId]=useState(null);
- const [loading,setLoading]=useState(!initial),[error,setError]=useState(null),[selected,setSelected]=useState(null),[discussion,setDiscussion]=useState(false);
+ const [loading,setLoading]=useState(!initial),[error,setError]=useState(null),[selected,setSelected]=useState(null),[discussion,setDiscussion]=useState(false),[treeGame,setTreeGame]=useState(null);
  const [titleEntrance,setTitleEntrance]=useState(()=>nextFeedTitleEntrance(null,initial?.active));
  useLayoutEffect(()=>{setTitleEntrance(previous=>nextFeedTitleEntrance(previous,active));},[active]);
  const [likes,setLikes]=useState(new Set()),[counts,setCounts]=useState({}),[busy,setBusy]=useState(false),[actionError,setActionError]=useState(null),[shared,setShared]=useState(null),[leaders,setLeaders]=useState({});
@@ -98,7 +101,7 @@ export default function Feed({onPlayingChange}){
  },[games]);
 
  const index=games.findIndex(g=>g.id===active);
- paging.current={index:Math.max(0,index),count:games.length,blocked:!!selected||filters||!!playingId};
+ paging.current={index:Math.max(0,index),count:games.length,blocked:!!selected||filters||!!playingId||!!treeGame};
 
  useEffect(()=>{
   const node=stream.current,fine=matchMedia('(hover:hover) and (pointer:fine)');
@@ -141,7 +144,7 @@ export default function Feed({onPlayingChange}){
  function startInline(game){if(!game)return;if(playingId===game.id){void stopInline();return;}setPlayingId(game.id);}
  function remix(game){
   void stopInline();
-  try{sessionStorage.setItem('slop.remix-idea.v1',`A game inspired by "${game.name}"${game.description?` (${game.description.slice(0,180)})`:''}, with a fresh twist: `);}catch{}
+  savePendingRemix({slug:game.slug,name:game.name,description:game.description||'',prompt:`A game inspired by "${game.name}"${game.description?` (${game.description.slice(0,180)})`:''}, with a fresh twist: `});
   navigate('/create');
  }
  async function move(delta){
@@ -197,7 +200,7 @@ export default function Feed({onPlayingChange}){
           <h2 className="reel-title">{game.name}</h2>
           {plays>0&&<span className="reel-plays" aria-label={`${plays} plays`}><Icon name="play" fill="currentColor" size={10}/>{plays.toLocaleString()}</span>}
          </div>
-         {creator&&<div className="reel-byline"><a className="reel-creator-inline" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>{game.remix_of&&<a className="reel-remix-lineage" href={gamePath(game.remix_of)} tabIndex={live?0:-1}><Icon name="remix" size={11}/>Remixed</a>}</div>}
+         {creator&&<div className="reel-byline"><a className="reel-creator-inline" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>{game.remix_of&&<button type="button" className="reel-remix-lineage" onClick={()=>setTreeGame(game)} tabIndex={live?0:-1}><Icon name="remix" size={11}/>Remix tree</button>}</div>}
          {game.description&&<p className="reel-description">{game.description}</p>}
          {holder?(
           <a className="reel-crown-plate" href={championUrl} tabIndex={live?0:-1} aria-label={`Crown holder @${holder.username} with ${holder.score.toLocaleString()} points`}>
@@ -219,13 +222,14 @@ export default function Feed({onPlayingChange}){
      <aside className="reel-side">
       <div className="reel-side-head">
        <h2 className="reel-title">{game.name}</h2>
-       {(creator||plays>0||game.remix_of)&&<div className="reel-side-meta">{creator&&<a className="reel-side-by" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>}{plays>0&&<span className="reel-plays" aria-label={`${plays} plays`}><Icon name="play" fill="currentColor" size={10}/>{plays.toLocaleString()}</span>}{game.remix_of&&<a className="reel-remix-lineage" href={gamePath(game.remix_of)} tabIndex={live?0:-1}><Icon name="remix" size={12}/>Original game</a>}</div>}
+       {(creator||plays>0||game.remix_of)&&<div className="reel-side-meta">{creator&&<a className="reel-side-by" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>}{plays>0&&<span className="reel-plays" aria-label={`${plays} plays`}><Icon name="play" fill="currentColor" size={10}/>{plays.toLocaleString()}</span>}{game.remix_of&&<button type="button" className="reel-remix-lineage" onClick={()=>setTreeGame(game)} tabIndex={live?0:-1}><Icon name="remix" size={12}/>Remix tree</button>}</div>}
       </div>
       <GameCrown holder={holder} live={live&&!selected&&!filters}/>
       {game.description&&<p className="reel-side-description">{game.description}</p>}
       <div className="reel-side-actions">
        <Button className="reel-play-cta" onClick={()=>startInline(game)} tabIndex={live?0:-1}>{isPlaying?'Playing live':holder?'Play for crown':'Play now'} <Icon name={isPlaying?'close':holder?'crown':'play'} size={16}/></Button>
        <button type="button" className="reel-remix-btn" onClick={()=>remix(game)} tabIndex={live?0:-1}><Icon name="remix" size={16}/><span>Make similar</span></button>
+       <OfflineGameButton game={game} compact/>
       </div>
      </aside>
      <div className={`reel-rail ${isPlaying?'is-compact':''}`}>
@@ -248,5 +252,6 @@ export default function Feed({onPlayingChange}){
   <div className="reel-navigation"><button aria-label="Previous game" disabled={index<=0} onClick={()=>void move(-1)}>↑</button><button aria-label="Next game" disabled={index>=games.length-1} onClick={()=>void move(1)}>↓</button></div>
   {filters&&<Modal title="Game preferences" onClose={()=>setFilters(false)} className="feed-preferences"><p>What do you want to play?</p><div role="group" aria-label="Game platform">{[['all','All games','A little of everything.','play'],['mobile','Mobile games','Phone games, playable here too.','connect'],['desktop','Desktop games','Games made for your computer.','code']].map(([id,label,description,icon])=><button key={id} aria-pressed={platform===id} onClick={()=>{setPlatform(id);setFilters(false);}}><Icon name={icon}/><span><strong>{label}</strong><small>{description}</small></span>{platform===id&&<Icon name="check" size={18}/>}</button>)}</div></Modal>}
   {selected&&<GameDetail game={selected} backLabel="Back to Play" onPrevious={selectedIndex>0?()=>setSelected(games[selectedIndex-1]):undefined} onNext={selectedIndex<games.length-1?()=>setSelected(games[selectedIndex+1]):undefined} discussionOnly={discussion} onClose={()=>{setSelected(null);crownSync.current?.refresh({force:true});}}/>}
+  {treeGame&&<RemixTreeModal game={treeGame} onClose={()=>setTreeGame(null)}/>}
  </div>;
 }

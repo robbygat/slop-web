@@ -91,10 +91,18 @@ export function parseRoute(loc=typeof window!=='undefined'?window.location:{path
   params.set('handle',handleMatch[1]);
   return {path:'social',params,canonical:null};
  }
+ const embedMatch=/^\/embed\/([A-Za-z0-9][A-Za-z0-9_-]{0,159})\/?$/.exec(pathname);
+ if(embedMatch){
+  params.set('game',embedMatch[1]);
+  return {path:'embed',params,canonical:null};
+ }
  const gamePrefixMatch=/^\/(?:g|r|play|games)\/([A-Za-z0-9][A-Za-z0-9_-]{0,159})\/?$/.exec(pathname);
  if(gamePrefixMatch){
   params.set('game',gamePrefixMatch[1]);
   return {path:'home',params,canonical:null};
+ }
+ if(pathname==='/offline'||pathname==='/offline/'){
+  return {path:'download',params,canonical:null};
  }
  if(pathname==='/invite'||pathname.startsWith('/invite/')){
   const seg=/^\/invite\/([^/]+)\/?$/.exec(pathname)?.[1];

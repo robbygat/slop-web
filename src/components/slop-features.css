@@ -1,0 +1,305 @@
+/* Offline Mode Banner, Vault, Daily Gauntlet, Crown Ticker, Remix Tree, Badges, Highlight Replay, AI Forge & Embed */
+
+.offline-mode-banner{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:8px 14px;
+  background:#0f284e;
+  border-bottom:1px solid rgba(97,166,228,.35);
+  color:#dcebff;
+  font-size:12.5px;
+  font-weight:600;
+}
+.offline-mode-banner>a{color:#c5f564;text-decoration:underline;text-underline-offset:3px}
+
+.guest-claim-toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(78px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  z-index:90;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 16px;
+  border-radius:999px;
+  background:#001e4c;
+  border:1px solid rgba(197,245,100,.55);
+  color:#ffffff;
+  font-size:13px;
+  font-weight:650;
+  box-shadow:0 12px 32px rgba(0,12,34,.45);
+}
+.guest-claim-toast>svg{color:#c5f564;flex:none}
+.guest-claim-toast>button{border:0;background:none;color:#98c8f0;padding:2px;cursor:pointer;display:grid;place-items:center}
+
+/* Offline Save Toggle Button & Card Badge */
+.offline-save-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:36px;
+  padding:6px 12px;
+  border-radius:999px;
+  border:1px solid rgba(191,224,250,.24);
+  background:rgba(16,35,64,.82);
+  color:#e6f0fb;
+  font-size:12px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease;
+}
+.offline-save-btn:hover:not(:disabled){border-color:#61a6e4;background:rgba(46,110,192,.32)}
+.offline-save-btn.is-saved{background:rgba(197,245,100,.16);border-color:rgba(197,245,100,.55);color:#c5f564}
+.offline-save-btn.is-compact{padding:6px 10px;min-height:34px;font-size:11.5px}
+.theater-toolbar .offline-save-btn{min-height:34px;height:34px;padding:0 11px}
+.offline-save-btn:disabled{opacity:.65;cursor:wait}
+
+.tile-offline-dot{
+  position:absolute;
+  top:9px;
+  right:9px;
+  z-index:3;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 7px;
+  border-radius:999px;
+  background:rgba(0,30,76,.86);
+  border:1px solid rgba(197,245,100,.55);
+  color:#c5f564;
+  font-size:10px;
+  font-weight:700;
+  pointer-events:none;
+}
+
+/* Offline Vault Panel (/download & /you) */
+.offline-vault-panel{
+  margin:24px auto;
+  padding:22px;
+  border-radius:20px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  text-align:left;
+}
+.offline-vault-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.offline-vault-head h2{margin:0 0 6px;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.035em}
+.offline-vault-head p{margin:0;font-size:13.5px;color:var(--soft);max-width:56ch;line-height:1.5}
+.offline-vault-stats{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.offline-vault-stats>span{padding:6px 11px;border-radius:999px;background:var(--field);border:1px solid var(--line);font-size:12px;color:var(--soft)}
+.offline-vault-stats strong{color:var(--ink)}
+.offline-queued-pill{border-color:rgba(46,110,192,.4)!important;color:var(--blue-500)!important}
+.offline-vault-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.offline-clear-btn{min-height:38px;padding:6px 12px;border:0;border-radius:999px;background:transparent;color:var(--soft);font-size:12px;font-weight:600;cursor:pointer}
+.offline-clear-btn:hover{color:var(--ink)}
+.offline-pack-progress{display:grid;gap:6px;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--field);border:1px solid var(--line);font-size:12px;color:var(--soft)}
+.offline-pack-progress progress{width:100%;height:7px;border-radius:99px;accent-color:#2e6ec0}
+.offline-saved-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
+.offline-saved-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.offline-saved-cover{width:46px;height:46px;border-radius:10px;overflow:hidden;flex:none;background:#0a1628;display:grid;place-items:center;color:#61a6e4}
+.offline-saved-cover>img{width:100%;height:100%;object-fit:cover;display:block}
+.offline-saved-meta{min-width:0;flex:1;display:grid;gap:2px}
+.offline-saved-meta strong{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.offline-saved-meta span{font-size:11px;color:var(--soft)}
+.offline-saved-controls{display:flex;align-items:center;gap:6px;flex:none}
+.offline-play-pill{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:5px 11px;border-radius:999px;border:0;background:#c5f564;color:#001e4c;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer}
+.offline-remove-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--soft);display:grid;place-items:center;cursor:pointer}
+.offline-remove-btn:hover{color:var(--ink);border-color:var(--blue-500)}
+.offline-empty-note{margin:6px 0 0;font-size:13px;color:var(--soft)}
+
+/* Daily 3-Game Gauntlet Strip (Home) */
+.daily-gauntlet{
+  margin:22px 0 20px;
+  padding:14px 16px;
+  border-radius:18px;
+  background:linear-gradient(135deg,rgba(0,30,76,.96) 0%,rgba(16,45,92,.95) 100%);
+  border:1px solid rgba(97,166,228,.28);
+  color:#ffffff;
+}
+.daily-gauntlet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.daily-gauntlet-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.daily-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#c5f564;color:#001e4c;font-size:11.5px;font-weight:750}
+.daily-gauntlet-title strong{font-size:15px;letter-spacing:-.02em}
+.daily-status{font-size:12px;color:#98c8f0;font-variant-numeric:tabular-nums}
+.daily-share-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 12px;border-radius:999px;border:1px solid rgba(191,224,250,.28);background:rgba(255,255,255,.08);color:#ffffff;font-size:12px;font-weight:600;cursor:pointer}
+.daily-share-btn:hover{background:rgba(97,166,228,.22)}
+.daily-gauntlet-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.daily-slot{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  border-radius:13px;
+  border:1px solid rgba(191,224,250,.18);
+  background:rgba(6,16,34,.55);
+  color:#ffffff;
+  text-align:left;
+  cursor:pointer;
+  transition:border-color 150ms ease,transform 150ms ease,background-color 150ms ease;
+}
+.daily-slot:hover{border-color:#61a6e4;transform:translateY(-1px);background:rgba(16,36,68,.8)}
+.daily-slot.is-done{border-color:rgba(197,245,100,.48);background:rgba(197,245,100,.1)}
+.daily-slot-art{width:40px;height:40px;border-radius:9px;overflow:hidden;flex:none;background:#0a1628;display:grid;place-items:center}
+.daily-slot-art>img{width:100%;height:100%;object-fit:cover;display:block}
+.daily-slot-copy{min-width:0;flex:1;display:grid;gap:2px}
+.daily-slot-copy small{font-size:10.5px;color:#98c8f0;text-transform:capitalize}
+.daily-slot-copy strong{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daily-slot-score{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:750;color:#c5f564;font-variant-numeric:tabular-nums;flex:none}
+
+/* Live Crown Ticker */
+.crown-ticker{margin:0 0 14px}
+.crown-ticker-link{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 14px;
+  border-radius:14px;
+  background:linear-gradient(90deg,rgba(246,209,123,.18) 0%,rgba(46,110,192,.14) 100%);
+  border:1px solid rgba(255,233,168,.3);
+  color:var(--ink);
+  text-decoration:none;
+  font-size:12.5px;
+  cursor:pointer;
+  text-align:left;
+}
+.crown-ticker-live{width:7px;height:7px;border-radius:50%;background:#c5f564;box-shadow:0 0 0 3px rgba(197,245,100,.25);flex:none}
+.crown-ticker-link>svg{color:#e0a92d;flex:none}
+.crown-ticker-text{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crown-ticker-text em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;color:var(--blue-500)}
+.crown-ticker-cta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--blue-500);flex:none}
+:root[data-theme=dark] .crown-ticker-text em,:root[data-theme=dark] .crown-ticker-cta{color:#ffd875}
+
+/* Mutator Chips & Remix Tree Modal */
+.mutator-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  min-height:32px;
+  padding:5px 11px;
+  border-radius:999px;
+  border:1px solid rgba(97,166,228,.35);
+  background:rgba(46,110,192,.14);
+  color:inherit;
+  font-size:11.5px;
+  font-weight:600;
+  cursor:pointer;
+  transition:background-color 140ms ease,border-color 140ms ease;
+}
+.mutator-chip:hover:not(:disabled){background:rgba(97,166,228,.26);border-color:#61a6e4}
+.remix-tree-modal{max-width:560px}
+.remix-tree-intro{font-size:13px;color:var(--soft);margin:0 0 16px}
+.remix-tree-stack{display:grid;gap:8px;margin-bottom:18px}
+.remix-tree-connector{width:2px;height:14px;background:var(--line);margin-left:28px}
+.remix-tree-node{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--field)}
+.remix-tree-node.is-current{border-color:#2e6ec0;background:var(--mint)}
+.remix-node-cover{width:44px;height:44px;border-radius:10px;overflow:hidden;flex:none;background:#0a1628;display:grid;place-items:center;color:#61a6e4}
+.remix-node-cover>img{width:100%;height:100%;object-fit:cover;display:block}
+.remix-node-body{min-width:0;flex:1;display:grid;gap:2px}
+.remix-node-body small{font-size:10.5px;color:var(--soft);font-weight:600}
+.remix-node-body strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.remix-node-body span{font-size:11.5px;color:var(--soft)}
+.remix-tree-forks h4,.remix-mutator-section h4{font-size:13px;margin:0 0 8px;color:var(--soft)}
+.remix-tree-fork-grid{display:grid;gap:8px}
+.remix-mutator-section{padding-top:14px;border-top:1px solid var(--line)}
+.remix-mutator-row{display:flex;flex-wrap:wrap;gap:7px}
+
+/* Score Badges (Game Over + /you) */
+.score-badge-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:8px;
+  padding:5px 11px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  border:1px solid rgba(255,233,168,.35);
+  background:rgba(246,209,123,.16);
+  color:#ffd875;
+}
+.score-badge-pill.tone-sky{border-color:rgba(97,166,228,.4);background:rgba(46,110,192,.18);color:#98c8f0}
+.score-badge-pill.tone-lime{border-color:rgba(197,245,100,.4);background:rgba(197,245,100,.14);color:#c5f564}
+.score-badge-pill small{font-weight:500;opacity:.85}
+
+.profile-badges-shelf{margin:0 0 22px;padding:16px 18px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.profile-badges-shelf h3{margin:0 0 10px;font-size:16px;letter-spacing:-.02em}
+.profile-badges-row{display:flex;gap:8px;overflow:auto;padding-bottom:4px}
+.profile-badge-card{display:inline-flex;align-items:center;gap:8px;flex:none;padding:8px 12px;border-radius:12px;background:var(--field);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.profile-badge-card>svg{color:#e0a92d;flex:none}
+.profile-badge-card strong{display:block;font-size:12.5px}
+.profile-badge-card small{display:block;font-size:11px;color:var(--soft)}
+
+/* 6-Second Run Highlight Clip */
+.run-replay-clip{margin-top:8px}
+.run-replay-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:999px;
+  border:1px solid rgba(97,166,228,.4);
+  background:rgba(46,110,192,.18);
+  color:#dcebff;
+  font-size:11.5px;
+  font-weight:650;
+  cursor:pointer;
+}
+.run-replay-box{margin-top:6px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:#060d18;max-width:220px}
+.run-replay-box>img{display:block;width:100%;max-height:170px;object-fit:contain;background:#060d18}
+.run-replay-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;font-size:11px;color:#98b4d4}
+.run-replay-bar>div{display:flex;gap:6px}
+.run-replay-bar button{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;border:1px solid rgba(191,224,250,.22);background:#11223b;color:#ffffff;font-size:10.5px;font-weight:600;cursor:pointer}
+
+/* Web AI Forge Studio (/create) */
+.web-forge{scroll-margin-top:100px;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--surface);margin:0 0 28px}
+.forge-remix-banner{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:5px 11px;border-radius:999px;background:var(--mint);border:1px solid var(--line);font-size:12px;color:var(--ink)}
+.forge-remix-banner>button{border:0;background:none;color:var(--blue-500);font-weight:700;cursor:pointer;padding:0 2px}
+.forge-mutators{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;font-size:11.5px;color:var(--soft)}
+.forge-model-picker{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.forge-cli-target{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0 8px}
+.forge-cli-target>button{min-height:30px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--soft);font-size:11px;cursor:pointer}
+.forge-cli-target>button[aria-pressed=true]{background:var(--button-bg);color:var(--button-ink);border-color:transparent}
+.forge-live-status{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;border-radius:14px;background:rgba(46,110,192,.1);border:1px solid rgba(97,166,228,.35)}
+.forge-pulse{width:10px;height:10px;border-radius:50%;background:#c5f564;box-shadow:0 0 0 4px rgba(197,245,100,.25);flex:none}
+.forge-live-status strong{display:block;font-size:13.5px}
+.forge-live-status p{margin:2px 0 0;font-size:12px;color:var(--soft)}
+.forge-sandbox{margin-top:18px;padding:16px;border-radius:18px;background:#0a101b;border:1px solid rgba(97,166,228,.3);color:#ffffff}
+.forge-sandbox-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.forge-sandbox-head strong{display:block;font-size:16px}
+.forge-sandbox-head span{font-size:11.5px;color:#98b4d4}
+.forge-close-preview{padding:6px 12px;border-radius:999px;border:1px solid rgba(191,224,250,.22);background:#192740;color:#ffffff;font-size:12px;cursor:pointer}
+.forge-sandbox-stage{max-width:440px;margin:0 auto 14px}
+.forge-iterate-form{display:flex;gap:8px;flex-wrap:wrap}
+.forge-iterate-form input{flex:1 1 220px;min-height:42px;padding:8px 12px;border-radius:12px;border:1px solid rgba(191,224,250,.22);background:#111b2d;color:#ffffff;font-size:13px}
+.forge-projects{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.forge-projects h3{font-size:13px;color:var(--soft);margin:0 0 10px}
+.forge-project-chips{display:flex;flex-wrap:wrap;gap:8px}
+.forge-project-chips>button{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:12px;font-weight:600;cursor:pointer}
+.forge-project-chips>button.is-active{border-color:#2e6ec0;background:var(--mint)}
+
+/* Chromeless Playable Embed (/embed/<slug>) */
+.embed-shell{position:fixed;inset:0;background:#060d18;color:#ffffff;display:flex;flex-direction:column}
+.embed-stage{flex:1;min-height:0;display:grid;place-items:center;padding:6px}
+.embed-stage>.game-player{height:100%;width:100%}
+.embed-shell .desktop-game-hint{display:none}
+.embed-shell .player-controls .icon-button{background:#111b2d;border:1px solid rgba(191,224,250,.2);color:#dcebff}
+.embed-badge{position:fixed;right:12px;top:12px;z-index:20;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(0,30,76,.88);border:1px solid rgba(191,224,250,.3);color:#ffffff;font-size:11.5px;font-weight:700;text-decoration:none}
+.embed-badge>svg{width:15px;height:15px;color:#c5f564}
+.embed-error{margin:auto;padding:24px;max-width:420px}
+
+/* Live Challenge Target Hit State */
+.theater-challenge.is-beaten{background:linear-gradient(90deg,rgba(197,245,100,.28),rgba(197,245,100,.12));border-color:rgba(197,245,100,.55);color:#ffffff}
+.theater-challenge.is-beaten>svg,.theater-challenge.is-beaten>strong{color:#c5f564}
+.game-mutators-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.reel-remix-lineage{cursor:pointer}
+.you-guest-wrap{display:flex;flex-direction:column;gap:24px}
+
+@media(max-width:760px){
+  .daily-gauntlet{padding:12px;margin-bottom:14px}
+  .daily-gauntlet-slots{grid-template-columns:1fr;gap:7px}
+  .offline-vault-panel{padding:15px;border-radius:16px}
+  .web-forge{padding:14px;border-radius:16px}
+}

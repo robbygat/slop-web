@@ -16,6 +16,7 @@ import PlayerCardShare from '../components/PlayerCardShare.jsx';
 import SlopMark from '../components/SlopMark.jsx';
 import GamePreview from '../components/GamePreview.jsx';
 import SocialActivity from '../components/SocialActivity.jsx';
+import CrownTicker from '../components/CrownTicker.jsx';
 import './social-club.css';
 import {GameCard, GameDetail} from './Play.jsx';
 import {chatInbox,chatMessages,createDirectChat,markChatRead,sendChatMessage} from '../lib/chat.js';
@@ -183,6 +184,7 @@ function CrownBoard({user, following, requireAuth, revision, paused, onPlay, onP
   const visible=filterCrownBoard(entries||[],{scope,following,userId:user?.id});
   const ordered=[...visible.filter(entry=>entry.state==='crowned'),...visible.filter(entry=>entry.state!=='crowned')].slice(0,10);
   return <section className="social-arena" aria-labelledby="social-arena-title">
+    <CrownTicker onPlay={onPlay}/>
     <div className="social-arena-toolbar"><div role="group" aria-label="Crown board players">{[['everyone','Everyone'],['following','Following'],['mine','Your crowns']].map(([id,label])=><button key={id} aria-pressed={scope===id} onClick={()=>{if(id==='everyone'||requireAuth())setScope(id);}}>{label}</button>)}</div><button className="social-arena-refresh" aria-label="Refresh crown board" disabled={loading} onClick={refresh}><Icon name="refresh" size={16}/><span>{loading?'Refreshing…':'Refresh'}</span></button></div>
     <Notice error={error} onRetry={refresh}/>{error&&entries&&<p className="social-arena-stale">Showing last update.</p>}
     {loading&&!entries?<div className="social-arena-skeleton" role="status" aria-label="Finding crown holders">{[0,1,2].map(id=><div key={id}><span/><i/><i/></div>)}</div>:ordered.length?<div className={`social-rival-grid ${loading?'is-loading':''}`} aria-busy={loading}>{ordered.map(entry=><RivalCard key={entry.game.id} entry={entry} own={entry.holder?.user_id===user?.id} paused={paused} copied={copied===entry.game.id} onCopy={()=>copyChallenge(entry)} onPlay={()=>onPlay(entry.game)} onProfile={()=>onProfile(entry.holder)}/>)}</div>:!error&&<div className="social-arena-empty"><Icon name="crown" size={30}/><h3>{scope==='following'?'No followed crowns yet':scope==='mine'?'No crowns yet':'No crowns yet'}</h3><p>{scope==='following'?'Follow players to track their crowns.':'Play a game to claim first place.'}</p>{scope==='everyone'?<a className="button secondary" href="/play">Play now<Icon name="arrow" size={16}/></a>:<Button variant="secondary small" onClick={()=>setScope('everyone')}>Show all</Button>}</div>}

@@ -6,6 +6,9 @@ import {canonicalGameUrl} from '../lib/game-links.js';
 import {scoreRun,loadPersonalBest} from '../lib/leaderboard.js';
 import {validRunScore} from '../lib/score-contracts.js';
 import {scoreSavedEvent} from '../lib/score-saved-event.js';
+import {createClipRing,clipWindow} from '../lib/clip-ring.js';
+import {queueOfflineScore} from '../lib/offline-scores.js';
+import {recordDailyScore} from '../lib/daily-gauntlet.js';
 import {getSession} from '../lib/supabase.js';
 import {createRestartGate} from '../lib/player-restart.js';
 import {legacyControlSpec,createHostKeyboardBridge} from '../lib/player-input.js';
@@ -28,7 +31,8 @@ function GamePlayerContent({url,game,match=null,previewVideo=null,preview=false,
  const frame=useRef(null),container=useRef(null),initialized=useRef(false),callbacks=useRef(onEvent),run=useRef(null),replayIntent=useRef(false),verifiedDocument=useRef(null),keyboard=useRef(null),focusAtStart=useRef(theater);callbacks.current=onEvent;
  const restartGate=useRef(null);if(!restartGate.current)restartGate.current=createRestartGate();
  const[doc,setDoc]=useState(null),[error,setError]=useState(null),[ready,setReady]=useState(false),[restart,setRestart]=useState(0),[muted,setMuted]=useState(initialMuted);
- const[finished,setFinished]=useState(null),[save,setSave]=useState(null),[baseline,setBaseline]=useState(null),[board,setBoard]=useState(false),[expanded,setExpanded]=useState(false),[waitingStart,setWaitingStart]=useState(false);
+ const[finished,setFinished]=useState(null),[save,setSave]=useState(null),[baseline,setBaseline]=useState(null),[board,setBoard]=useState(false),[expanded,setExpanded]=useState(false),[waitingStart,setWaitingStart]=useState(false),[highlightClip,setHighlightClip]=useState(null);
+ const clipRing=useRef(null);if(!clipRing.current)clipRing.current=createClipRing(18);
  const[rematchWaiting,setRematchWaiting]=useState(false);
  const[smallScreen,setSmallScreen]=useState(()=>matchMedia('(max-width:1024px) and (hover:none) and (pointer:coarse)').matches),[copied,setCopied]=useState(false);
  const[desktopLayout,setDesktopLayout]=useState(()=>matchMedia('(min-width:761px) and (hover:hover) and (pointer:fine)').matches),[viewChoice,setViewChoice]=useState(null);
@@ -68,7 +72,7 @@ function GamePlayerContent({url,game,match=null,previewVideo=null,preview=false,
    setSave(receipt);
    // Emitted only after the server receipt passed owner/game/request checks.
    if(savedEvent)callbacks.current?.(savedEvent);
-  },error=>{if(run.current===current)setSave({state:'failed',retryable:!['account_changed','authentication_required','invalid_response'].includes(error?.code),errorCode:error?.code});}).finally(()=>{current.saving=false;});
+  },error=>{if(run.current===current){if((!navigator.onLine||error?.code==='service_unavailable'||error?.code==='network_error')&&game?.slug&&validRunScore(current.score)&&current.score>0){queueOfflineScore({gameSlug:game.slug,gameName:game.name,score:current.score});setSave({state:'queued'});return;}setSave({state:'failed',retryable:!['account_changed','authentication_required','invalid_response'].includes(error?.code),errorCode:error?.code});}}).finally(()=>{current.saving=false;});
  }
  function retrySave(){const current=run.current;if(current?.ended&&current.interacted&&current.save)saveRound(current,true);}
  useEffect(()=>{
@@ -79,7 +83,7 @@ function GamePlayerContent({url,game,match=null,previewVideo=null,preview=false,
    if(snapshot.epoch===epoch&&snapshot.status==='active'&&state.current.finished===null)send({type:document.hidden||state.current.paused?'pause':'resume'});
   });
  },[match]);
- async function signInForNextRound(){await exitExpanded();signIn({gameSlug:game?.slug});}
+ async function signInForNextRound(){await exitExpanded();signIn({gameSlug:game?.slug,gameName:game?.name,score:finished});}
  useEffect(()=>{
   const bridge=createHostKeyboardBridge({getContext:()=>{const current=state.current;return {frame:frame.current?.contentWindow,
     enabled:current.ready&&!current.error&&!current.desktopRequired&&!current.paused&&!current.persistentBlocked&&current.finished===null&&!current.board&&!current.waitingStart&&!document.hidden&&!restartGate.current.pending,
@@ -111,7 +115,7 @@ function GamePlayerContent({url,game,match=null,previewVideo=null,preview=false,
   keyboard.current?.release();
   if(desktopRequired){run.current=null;setDoc(null);setReady(false);setError(null);return;}
   const controller=new AbortController();const current=newRun(!requireInteraction||replayIntent.current);run.current=current;replayIntent.current=false;
-  setDoc(null);setError(null);setReady(false);setPointerLocked(false);setPointerError('');setFinished(null);setSave(null);setBaseline(null);setBoard(false);setWaitingStart(false);initialized.current=false;
+  setDoc(null);setError(null);setReady(false);setPointerLocked(false);setPointerError('');setFinished(null);setSave(null);setBaseline(null);setBoard(false);setWaitingStart(false);setHighlightClip(null);clipRing.current.clear();initialized.current=false;
   // Replays reuse this mounted player's validated bytes. Nothing is shared
   // across games or accounts; an explicit error retry downloads a fresh copy.
   if(verifiedDocument.current?.url===url&&verifiedDocument.current.preview===preview&&verifiedDocument.current.persistent===game?.persistent)setDoc(verifiedDocument.current.value);
@@ -137,6 +141,7 @@ function GamePlayerContent({url,game,match=null,previewVideo=null,preview=false,
    if(event.type==='webPointerLock'){setPointerLocked(event.locked);if(event.locked)setPointerError('');}
    if(event.type==='webPointerError'){setPointerError('Click the game again to capture your mouse.');}
    if(event.type==='webEscape'&&state.current.expanded)exitExpanded();
+   if(event.type==='webCaptureResult'&&typeof event.request==='string'&&event.request.startsWith('clip-')){if(event.data)clipRing.current.push(event.data,event.background,Date.now());return;}
    if(event.type==='score'&&!current.ended)current.score=event.value??event.score;
    if(['finished','gameOver','over'].includes(event.type)&&!current.ended){
     const score=event.score??event.value??current.score;if(!validRunScore(score))return;
@@ -144,7 +149,8 @@ function GamePlayerContent({url,game,match=null,previewVideo=null,preview=false,
     // scrolling into view. Wait for an intentional start before treating that
     // as the player's result.
     if(requireInteraction&&!current.interacted){current.ended=true;setReady(true);setWaitingStart(true);send({type:'pause'});return;}
-    current.ended=true;current.score=score;setReady(true);setFinished(score);setBoard(false);send({type:'pause'});
+    current.ended=true;current.score=score;setReady(true);setFinished(score);setBoard(false);setHighlightClip(clipWindow(clipRing.current.frames(),{min:4,max:16}));send({type:'pause'});
+    if(game?.slug&&!preview)recordDailyScore(game.slug,score);
     if(current.save&&current.interacted)saveRound(current);
     else if(current.save)setSave({state:'idle'});
     else setSave({state:preview?'preview':'guest'});
@@ -158,6 +164,16 @@ function GamePlayerContent({url,game,match=null,previewVideo=null,preview=false,
  },[preview]);
  useEffect(()=>{if(ready)send({type:'hostPointerMode',enabled:pointerMode});},[ready,pointerMode,restart]);
  useEffect(()=>{if(ready){if(paused||journey.blocked)void journey.flush().catch(()=>{});send({type:paused||journey.blocked||document.hidden||finished!==null||board||waitingStart?'pause':'resume'});}},[paused,ready,finished,board,waitingStart,journey.blocked]);
+ // Lightweight rolling 6-second highlight capture while actively playing.
+ useEffect(()=>{
+  if(!ready||paused||finished!==null||board||waitingStart||preview||match||!game?.slug)return;
+  const timer=setInterval(()=>{
+   if(!document.hidden&&run.current?.interacted&&!run.current.ended){
+    send({type:'webCapture',request:'clip-'+Date.now()});
+   }
+  },480);
+  return()=>clearInterval(timer);
+ },[ready,paused,finished,board,waitingStart,preview,match,game?.slug]);
  useEffect(()=>{if(!doc||ready||!journey.canMount)return;const timer=setTimeout(()=>setError(new Error('This game is taking too long to start. Try reloading it.')),25000);return()=>clearTimeout(timer);},[doc,ready,journey.canMount]);
  useEffect(()=>{const changed=()=>{if(!document.fullscreenElement)setExpanded(false);};document.addEventListener('fullscreenchange',changed);return()=>document.removeEventListener('fullscreenchange',changed);},[]);
  async function exitExpanded(){const el=container.current;if(el?.hidePopover&&el.matches(':popover-open'))el.hidePopover();el?.removeAttribute('popover');setExpanded(false);if(document.fullscreenElement===el)await document.exitFullscreen().catch(()=>{});}
@@ -187,7 +203,7 @@ function GamePlayerContent({url,game,match=null,previewVideo=null,preview=false,
    if(frame.current?.contentWindow!==source||run.current!==current)return;
    run.current=newRun(true);
    state.current={...state.current,finished:null,board:false};
-   setFinished(null);setSave(null);setBaseline(null);setBoard(false);setError(null);setReady(true);
+   setFinished(null);setSave(null);setBaseline(null);setBoard(false);setError(null);setHighlightClip(null);clipRing.current.clear();setReady(true);
    send({type:'mute',on:state.current.muted});send({type:document.hidden||state.current.paused?'pause':'resume'});focusGame();
   }});
   if(request)send({type:'restart',request,...(journeyRef.current.enabled?{persistent_newrun:true,generation:journeyRef.current.generation(),revision:journeyRef.current.revisions()}:{})});
@@ -207,7 +223,7 @@ function GamePlayerContent({url,game,match=null,previewVideo=null,preview=false,
    {previewVideo&&!error&&!ready&&<PlayerPoster key={previewVideo.poster} poster={previewVideo.poster}/>}
    {!ready&&!error&&!journey.blocked&&<div className="player-boot-status" role="status"><i aria-hidden="true"/><span>Opening game…</span></div>}
    {error&&<div className="player-error"><Notice error={error} onRetry={()=>{focusAtStart.current=true;verifiedDocument.current=null;setRestart(v=>v+1);}}/></div>}
-   {finished!==null&&!error&&(match?<div className="game-over-overlay"><section className="game-over-card" role="region" aria-label="Round complete"><h2>Round complete</h2><strong>{finished}</strong><Button disabled={rematchWaiting} onClick={replay}>{rematchWaiting?'Waiting for opponent':'Rematch'}</Button></section></div>:<GameOver game={preview?null:game} preview={preview} score={finished} save={save} baseline={baseline?.userId===user?.id?baseline:null} look={profile?.slop_look} username={profile?.username} onReplay={replay} onRetrySave={retrySave} onSignIn={signInForNextRound} viewerId={user?.id}/>)}
+   {finished!==null&&!error&&(match?<div className="game-over-overlay"><section className="game-over-card" role="region" aria-label="Round complete"><h2>Round complete</h2><strong>{finished}</strong><Button disabled={rematchWaiting} onClick={replay}>{rematchWaiting?'Waiting for opponent':'Rematch'}</Button></section></div>:<GameOver game={preview?null:game} preview={preview} score={finished} save={save} baseline={baseline?.userId===user?.id?baseline:null} look={profile?.slop_look} username={profile?.username} clip={highlightClip} onReplay={replay} onRetrySave={retrySave} onSignIn={signInForNextRound} viewerId={user?.id}/>)}
    {board&&game&&<div className="player-board-overlay"><div className="player-board-top"><h2>Top players</h2><IconButton name="close" label="Close leaderboard" onClick={closeBoard}/></div><GameLeaderboard game={game} refreshKey={save?.state==='saved'?1:0} viewerId={user?.id}/><Button onClick={closeBoard}>{finished!==null?'Back to your result':'Back to game'}</Button></div>}
   </div></div>
   {controls&&<p className="desktop-game-hint">{controls.hint}</p>}

@@ -4,6 +4,8 @@ import {Icon} from './Icon.jsx';
 import {loadLeaderboard,loadPersonalBest,loadPlayerStanding} from '../lib/leaderboard.js';
 import {deriveScoreContext} from '../lib/player-standing.js';
 import {canonicalGameUrl} from '../lib/game-links.js';
+import {evaluateScoreBadge,recordEarnedBadge} from '../lib/score-badges.js';
+import RunReplayClip from './RunReplayClip.jsx';
 import './game-results.css';
 function usePlayerData(load,game,viewerId,refreshKey,enabled=true){
  const key=`${game?.slug||''}:${viewerId||''}:${refreshKey}`,active=enabled&&!!game&&!!viewerId;
@@ -54,13 +56,19 @@ function CrownTakeover({crown}){
   <strong>@{crown.winner.name} took the Crown</strong><span>{crown.winningScore.toLocaleString()} points</span>
  </div><p className="game-over-crown-note"><Icon name="crown" size={15}/><span>You took the Crown from @{crown.previous.name}</span></p></>;
 }
-export function GameOver({game,score,save,baseline,onReplay,onRetrySave,onSignIn,look,preview=false,viewerId,username}) {
+export function GameOver({game,score,save,baseline,onReplay,onRetrySave,onSignIn,look,preview=false,viewerId,username,clip=null}) {
  const replayButton=useRef(null);
  const [challenged,setChallenged]=useState(false);
  const refreshKey=save?.state==='saved'?1:0;
  const personal=usePlayerData(loadPersonalBest,game,viewerId,refreshKey,!preview);
  const standing=usePlayerData(loadPlayerStanding,game,viewerId,refreshKey,!preview);
+ const topBoard=useAsync(()=>game&&!preview?loadLeaderboard(game.slug).catch(()=>[]):Promise.resolve([]),[game?.slug,refreshKey,preview]);
+ const crownScore=topBoard.data?.[0]?.score||null;
+ const badge=!preview&&score>0?evaluateScoreBadge(score,crownScore):null;
  useEffect(()=>{replayButton.current?.focus({preventScroll:true});},[]);
+ useEffect(()=>{
+  if(!preview&&game?.slug&&score>0)recordEarnedBadge({slug:game.slug,name:game.name,score,crownScore});
+ },[preview,game?.slug,game?.name,score,crownScore]);
  async function shareChallenge(){
   if(!game?.slug)return;
   const base=canonicalGameUrl(game);
@@ -72,10 +80,13 @@ export function GameOver({game,score,save,baseline,onReplay,onRetrySave,onSignIn
   try{if(navigator.share)await navigator.share({title:game.name,text,url});else await navigator.clipboard.writeText(url);setChallenged(true);}catch{}
  }
  return <div className="game-over-overlay"><section className="game-over-card" role="region" aria-label="Game over">
-  <div className="game-over-summary"><Slop look={look} body="ghost" color="tangerine" className="game-over-slop" alt="Your Slop"/><div><p className="game-over-game">{game?.name||'Private playtest'}</p><h2>Game over.</h2><div className={`game-over-score ${score>=1000000?'is-long-score':''}`}><span>Your score</span><strong>{score.toLocaleString()}</strong></div><p className="game-save-status" data-state={preview?'preview':save?.state||'saving'} role="status">{preview?'Private playtest':save?.state==='saved'?'Score saved':save?.state==='guest'?(viewerId?'You’re signed in. Your next round will save.':'Sign in before your next round to save your score.'):save?.state==='idle'?'Play a round to save your score.':save?.state==='failed'?(save.errorCode==='account_changed'||save.errorCode==='authentication_required'?'Your account changed. Start a new round to save a score.':'Your score couldn’t be saved.'):'Saving your score…'}</p>
+  <div className="game-over-summary"><Slop look={look} body="ghost" color="tangerine" className="game-over-slop" alt="Your Slop"/><div><p className="game-over-game">{game?.name||'Private playtest'}</p><h2>Game over.</h2><div className={`game-over-score ${score>=1000000?'is-long-score':''}`}><span>Your score</span><strong>{score.toLocaleString()}</strong></div>
+   {badge&&<div className={`score-badge-pill tone-${badge.tone}`}><Icon name="crown" size={13}/><span>{badge.label}</span>{badge.pointsToNext>0&&<small>· {badge.pointsToNext.toLocaleString()} to {badge.nextLabel}</small>}</div>}
+   <p className="game-save-status" data-state={preview?'preview':save?.state||'saving'} role="status">{preview?'Private playtest':save?.state==='saved'?'Score saved':save?.state==='queued'?'Saved offline · syncs when back online':save?.state==='guest'?(viewerId?'You’re signed in. Your next round will save.':score>0?'Sign in to claim this score on the leaderboard.':'Sign in before your next round to save your score.'):save?.state==='idle'?'Play a round to save your score.':save?.state==='failed'?(save.errorCode==='account_changed'||save.errorCode==='authentication_required'?'Your account changed. Start a new round to save a score.':'Your score couldn’t be saved.'):'Saving your score…'}</p>
    {!preview&&save?.state==='guest'&&!viewerId&&onSignIn&&<Button variant="small secondary" className="game-save-action" onClick={onSignIn}>Sign in for next round</Button>}
    {!preview&&save?.state==='failed'&&save.retryable!==false&&onRetrySave&&<Button variant="small secondary" className="game-save-action" icon="refresh" onClick={onRetrySave}>Retry saving score</Button>}
    {!preview&&game&&viewerId&&<ScoreContext score={score} save={save} baseline={baseline} personal={personal} standing={standing}/>}
+   {!preview&&clip&&<RunReplayClip clip={clip} gameName={game?.name}/>}
   </div></div>
   {save?.crown&&<CrownTakeover crown={save.crown}/>}
   {game?<GameLeaderboard game={game} refreshKey={refreshKey} compact viewerId={viewerId} standingState={standing}/>:<section className="game-leaderboard"><div className="leaderboard-heading"><h3>Leaderboard</h3><span>Private playtest</span></div><div className="leaderboard-state"><Icon name="lock" size={32}/><strong>A little practice first.</strong><p>Your leaderboard opens when this game is published.</p></div></section>}
