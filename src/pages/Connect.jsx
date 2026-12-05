@@ -61,8 +61,8 @@ export default function Connect({params}) {
  toRecord?{icon:'play',title:`Give ${toRecord.draft.name} its moving preview.`,body:'The game is published. Record its real gameplay to finish the video preview.',action:'Finish video preview',run:()=>setRecording(toRecord.view.published)}:
  processing?{icon:'refresh',title:'Your release is moving through Slop.',body:processing.view.label||'Slop is checking the publication status. Your inbox updates automatically.',action:'Check status',run:()=>account.refresh()}:
  inReview?{icon:'check',title:'Your game is in review.',body:'Your submission is confirmed. Its status updates here when review finishes.',action:'Open game inbox',run:showInbox}:
- active.length?{icon:'spark',title:'Your toolkit is connected. Make something great.',body:'Start with a brief below. Your coding app builds the game and sends the next draft to your inbox.',action:'Start a game',run:startBrief}:
- {icon:'connect',title:'Your idea needs a creative toolkit.',body:'Connect your coding app once, then send games straight into this studio.',action:'Connect an app',run:()=>setSetup(true)};
+ active.length?{icon:'plus',title:'Your studio is connected. Make something great.',body:'Start with an idea below. Your app builds the game and drops a private playtest into your inbox.',action:'Start a game',run:startBrief}:
+ {icon:'connect',title:'Connect your builder app once.',body:'Link your AI builder once, then send playable games straight into this studio.',action:'Connect an app',run:()=>setSetup(true)};
  const status=typeof message==='string'?message:mcpConnectionNotice(message,data?.connections,user?.id);
  useEffect(()=>{
    const incoming=parsePairing(`https://slop.game/mcp/pair#id=${params.get('id')||''}&code=${params.get('code')||''}`),pair=incoming||pendingPair(storage());

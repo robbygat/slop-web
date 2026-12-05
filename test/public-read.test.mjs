@@ -22,3 +22,21 @@ test('schema and access errors remain errors rather than becoming an empty catal
   const query = {abortSignal() {return Promise.resolve({data: null, error: {code: '42501', message: 'Denied'}});}};
   await assert.rejects(publicRead(query), {code: '42501'});
 });
+
+test('factory public reads retry transient timeouts once and never retry permission errors', async () => {
+  let attempts = 0;
+  const recovered = await publicRead(() => {
+    attempts++;
+    if (attempts === 1) return {abortSignal() { return new Promise(() => {}); }};
+    return {abortSignal() { return Promise.resolve({data: [{slug: 'ok'}], error: null}); }};
+  }, {timeoutMs: 15, retries: 1});
+  assert.equal(attempts, 2);
+  assert.deepEqual(recovered, [{slug: 'ok'}]);
+
+  let deniedAttempts = 0;
+  await assert.rejects(publicRead(() => {
+    deniedAttempts++;
+    return {abortSignal() { return Promise.resolve({data: null, error: {code: '42501', message: 'Denied'}}); }};
+  }, {timeoutMs: 20, retries: 1}), {code: '42501'});
+  assert.equal(deniedAttempts, 1);
+});

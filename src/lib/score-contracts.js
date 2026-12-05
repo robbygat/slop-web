@@ -56,9 +56,11 @@ export function createScoreRun({game, getSession, submit, requestId=crypto.rando
 export function parseLeaderboard(rows, fallback='community_unverified') {
   if (!Array.isArray(rows) || rows.length>50) throw new SlopError('invalid_response');
   return rows.map(row=>{
+    if (!row || typeof row !== 'object') throw new SlopError('invalid_response');
     const score=Number(row.score);
-    if (!Number.isSafeInteger(score)||score<0||typeof row.username!=='string')throw new SlopError('invalid_response');
-    return {user_id:UUID.test(row.user_id)?row.user_id:null,username:row.username.slice(0,80),score,
+    if (!Number.isSafeInteger(score)||score<0)throw new SlopError('invalid_response');
+    const handle=safeName(row.username),display=safeName(row.display_name);
+    return {user_id:UUID.test(row.user_id)?row.user_id:null,username:handle||display||'Slop player',hasUsername:!!handle,score,
       avatar_url:row.avatar_url,slop_look:row.slop_look,
       authority:row.score_authority==='verified_receipt'?'verified_receipt':fallback};
   });

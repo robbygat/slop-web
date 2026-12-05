@@ -11,7 +11,7 @@ import {createFeedWheel} from '../lib/feed-wheel.js';
 import {nextFeedTitleEntrance} from '../lib/feed-title-motion.js';
 import {readFeedReturn,writeFeedReturn} from '../lib/feed-return.js';
 import {createFeedCrownSync} from '../lib/feed-crown-sync.js';
-import {navigate,profilePath} from '../lib/router.js';
+import {gamePath,navigate,profilePath} from '../lib/router.js';
 import {useAuth} from '../auth.jsx';
 import {Button,Loading,Notice,Modal} from '../components/ui.jsx';
 import {Icon} from '../components/Icon.jsx';
@@ -197,7 +197,7 @@ export default function Feed({onPlayingChange}){
           <h2 className="reel-title">{game.name}</h2>
           {plays>0&&<span className="reel-plays" aria-label={`${plays} plays`}><Icon name="play" fill="currentColor" size={10}/>{plays.toLocaleString()}</span>}
          </div>
-         {creator&&<a className="reel-creator-inline" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>}
+         {creator&&<div className="reel-byline"><a className="reel-creator-inline" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>{game.remix_of&&<a className="reel-remix-lineage" href={gamePath(game.remix_of)} tabIndex={live?0:-1}><Icon name="remix" size={11}/>Remixed</a>}</div>}
          {game.description&&<p className="reel-description">{game.description}</p>}
          {holder?(
           <a className="reel-crown-plate" href={championUrl} tabIndex={live?0:-1} aria-label={`Crown holder @${holder.username} with ${holder.score.toLocaleString()} points`}>
@@ -219,13 +219,13 @@ export default function Feed({onPlayingChange}){
      <aside className="reel-side">
       <div className="reel-side-head">
        <h2 className="reel-title">{game.name}</h2>
-       {(creator||plays>0)&&<div className="reel-side-meta">{creator&&<a className="reel-side-by" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>}{plays>0&&<span className="reel-plays" aria-label={`${plays} plays`}><Icon name="play" fill="currentColor" size={10}/>{plays.toLocaleString()}</span>}</div>}
+       {(creator||plays>0||game.remix_of)&&<div className="reel-side-meta">{creator&&<a className="reel-side-by" href={creatorUrl} tabIndex={live?0:-1}>by @{creator}</a>}{plays>0&&<span className="reel-plays" aria-label={`${plays} plays`}><Icon name="play" fill="currentColor" size={10}/>{plays.toLocaleString()}</span>}{game.remix_of&&<a className="reel-remix-lineage" href={gamePath(game.remix_of)} tabIndex={live?0:-1}><Icon name="remix" size={12}/>Original game</a>}</div>}
       </div>
       <GameCrown holder={holder} live={live&&!selected&&!filters}/>
       {game.description&&<p className="reel-side-description">{game.description}</p>}
       <div className="reel-side-actions">
        <Button className="reel-play-cta" onClick={()=>startInline(game)} tabIndex={live?0:-1}>{isPlaying?'Playing live':holder?'Play for crown':'Play now'} <Icon name={isPlaying?'close':holder?'crown':'play'} size={16}/></Button>
-       <button type="button" className="reel-remix-btn" onClick={()=>remix(game)} tabIndex={live?0:-1}><Icon name="spark" size={16}/><span>Make similar</span></button>
+       <button type="button" className="reel-remix-btn" onClick={()=>remix(game)} tabIndex={live?0:-1}><Icon name="remix" size={16}/><span>Make similar</span></button>
       </div>
      </aside>
      <div className={`reel-rail ${isPlaying?'is-compact':''}`}>
@@ -239,7 +239,7 @@ export default function Feed({onPlayingChange}){
       <button className={liked?'is-liked':''} onClick={()=>toggleLike(game)} disabled={busy} aria-label={liked?'Unlike this game':'Like this game'} tabIndex={live?0:-1}><Icon name="heart" fill={liked?'currentColor':'none'}/><span>{counts[game.slug]?.likes??'Like'}</span></button>
       <button onClick={()=>openComments(game)} aria-label={`Comments for ${game.name}`} tabIndex={live?0:-1}><Icon name="social"/><span>{counts[game.slug]?.comments??'Chat'}</span></button>
       <button onClick={()=>share(game)} aria-label={`Share ${game.name}`} tabIndex={live?0:-1}><Icon name="share"/><span>{shared===game.id?'Copied':'Share'}</span></button>
-      <button className="reel-rail-remix" onClick={()=>remix(game)} aria-label={`Make a game like ${game.name}`} tabIndex={live?0:-1}><Icon name="spark"/><span>Remix</span></button>
+      <button className="reel-rail-remix" onClick={()=>remix(game)} aria-label={`Make a game like ${game.name}`} tabIndex={live?0:-1}><Icon name="remix"/><span>Remix</span></button>
      </div>
     </article>;
    })}

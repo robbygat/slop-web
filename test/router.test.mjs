@@ -24,6 +24,15 @@ test('/@username routes open that handle on Social and claimed game paths open o
  const reservedGame=parseRoute({pathname:'/g/home',search:'',hash:''});
  assert.equal(reservedGame.path,'home');
  assert.equal(reservedGame.params.get('game'),'home');
+ const challenge=parseRoute({pathname:'/play/flappy-duck',search:'?beat=163&by=rob',hash:''});
+ assert.equal(challenge.path,'home');
+ assert.equal(challenge.params.get('game'),'flappy-duck');
+ assert.equal(challenge.params.get('beat'),'163');
+ assert.equal(challenge.params.get('by'),'rob');
+ const activity=parseRoute({pathname:'/activity',search:'',hash:''});
+ assert.equal(activity.path,'social');
+ assert.equal(activity.params.get('tab'),'activity');
+ assert.equal(activity.canonical,'/social?tab=activity');
 });
 
 test('legacy hash routes and old creator routes canonicalize cleanly',()=>{

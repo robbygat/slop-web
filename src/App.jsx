@@ -1,12 +1,24 @@
-import React,{Suspense,lazy,useEffect,useState} from 'react';
+import React,{Component,Suspense,lazy,useEffect,useState} from 'react';
 import {useAuth} from './auth.jsx';
 import NavIcon from './components/NavIcon.jsx';
 import {BrandHeader,BrandFooter} from './components/BrandChrome.jsx';
-import {Loading,Slop,Notice} from './components/ui.jsx';
+import {Button,Loading,Slop,Notice} from './components/ui.jsx';
 import {flushPersistentPlayers} from './lib/persist-runtime.js';
 import Play from './pages/Play.jsx';
 import {DESKTOP_TABS,PLAYER_TABS} from './lib/player-navigation.js';
 import {isSpaHref,navigate,parseRoute,routeHref} from './lib/router.js';
+
+class RouteErrorBoundary extends Component {
+ constructor(props){super(props);this.state={error:null};}
+ static getDerivedStateFromError(error){return {error};}
+ componentDidUpdate(prev){if(prev.resetKey!==this.props.resetKey&&this.state.error)this.setState({error:null});}
+ render(){
+  if(this.state.error){
+   return <div className="empty"><Slop/><h1>Something hit a snag.</h1><p>That screen ran into an unexpected hiccup. Reload it or jump back to the games.</p><div style={{display:'flex',gap:'10px',justifyContent:'center',flexWrap:'wrap'}}><Button onClick={()=>{this.setState({error:null});window.location.reload();}}>Reload</Button><a className="button secondary" href="/" onClick={()=>this.setState({error:null})}>Back to Home</a></div></div>;
+  }
+  return this.props.children;
+ }
+}
 
 const Feed=lazy(()=>import('./pages/Feed.jsx'));
 const Multiplayer=lazy(()=>import('./pages/Multiplayer.jsx'));
@@ -80,20 +92,22 @@ export default function App(){
   <div className={`app-shell slop-app ${route.path==='feed'?'is-playing':''}`}>
    {route.path!=='feed'&&<BrandHeader user={user} profile={profile} signIn={signIn} navigation={desktopNav}/>}
    <main id="main" className={`main page-${route.path}`} tabIndex={-1}>
-    <Suspense fallback={<Loading/>}>
-     {route.path==='home'?<Play params={route.params} search={search} term={term} setSearch={setTerm}/>
-      :route.path==='feed'?<Feed onPlayingChange={setFeedPlaying}/>
-      :route.path==='multiplayer'?<Multiplayer/>
-      :route.path==='quests'?<Quests key={ownerKey}/>
-      :route.path==='connect'?<Connect key={ownerKey} params={route.params}/>
-      :route.path==='social'?<Social key={ownerKey} params={route.params}/>
-      :route.path==='shop'?<Shop key={ownerKey}/>
-      :route.path==='you'?<You key={ownerKey}/>
-      :route.path==='invite'?<Invite key={ownerKey} params={route.params}/>
-      :route.path==='download'?<Download/>
-      :route.path==='settings'?<Settings key={ownerKey} params={route.params}/>
-      :<div className="empty"><Slop/><h1>Page not found.</h1><a className="button" href="/">Back to Home</a></div>}
-    </Suspense>
+    <RouteErrorBoundary resetKey={`${route.path}:${route.params.toString()}`}>
+     <Suspense fallback={<Loading/>}>
+      {route.path==='home'?<Play params={route.params} search={search} term={term} setSearch={setTerm}/>
+       :route.path==='feed'?<Feed onPlayingChange={setFeedPlaying}/>
+       :route.path==='multiplayer'?<Multiplayer/>
+       :route.path==='quests'?<Quests key={ownerKey}/>
+       :route.path==='connect'?<Connect key={ownerKey} params={route.params}/>
+       :route.path==='social'?<Social key={ownerKey} params={route.params}/>
+       :route.path==='shop'?<Shop key={ownerKey}/>
+       :route.path==='you'?<You key={ownerKey}/>
+       :route.path==='invite'?<Invite key={ownerKey} params={route.params}/>
+       :route.path==='download'?<Download/>
+       :route.path==='settings'?<Settings key={ownerKey} params={route.params}/>
+       :<div className="empty"><Slop/><h1>Page not found.</h1><a className="button" href="/">Back to Home</a></div>}
+     </Suspense>
+    </RouteErrorBoundary>
    </main>
    {mobileDock}
    {route.path!=='feed'&&<BrandFooter/>}

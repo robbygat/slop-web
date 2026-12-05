@@ -3,7 +3,7 @@ import {loadDiscoveryPage,loadGame,loadMultiplayerPage} from '../lib/catalog.js'
 import {gameEntry,previewVideo,trustedMedia} from '../lib/contracts.js';
 import {prefetchDocument} from '../lib/player.js';
 import {GAME_GENRES,matchesGenre} from '../lib/game-genres.js';
-import {gamePath} from '../lib/router.js';
+import {gamePath,profilePath} from '../lib/router.js';
 import {Button,Empty,Notice,Modal} from '../components/ui.jsx';
 import {Icon} from '../components/Icon.jsx';
 import SlopMark from '../components/SlopMark.jsx';
@@ -28,7 +28,7 @@ function warmGame(game){
 }
 // Loading a game must never replace the entire Home or feed beneath it.
 export function GameDetail(props){return <Suspense fallback={<Modal title={props.game.name} onClose={props.onClose} backLabel={props.backLabel||'Back to games'} className="launch-loading"><div className={`launch-loading-preview ${landscapeGame(props.game)?'is-wide':''}`}><GamePreview game={props.game} paused/></div><p role="status">Opening your game…</p></Modal>}><LazyGameDetail key={props.game.id} {...props}/></Suspense>;}
-export function GameCard({game,onOpen,paused=false}){const creator=game.profiles?.username;return <button className={`game-card mosaic-tile ${landscapeGame(game)?'is-landscape':'is-portrait'}`} onPointerEnter={()=>warmGame(game)} onFocus={()=>warmGame(game)} onClick={()=>onOpen(game)} aria-label={`Play ${game.name}`}><div className="game-cover"><GamePreview game={game} paused={paused}/><PersistentContinueBadge game={game}/></div><div className="game-card-info"><div><h3>{game.name}</h3>{creator&&<span className="tile-creator">@{creator}</span>}</div><span className="mosaic-play"><Icon name="play" fill="currentColor" size={16}/></span></div></button>;}
+export function GameCard({game,onOpen,paused=false}){const creator=game.profiles?.username;return <article className={`game-card mosaic-tile ${landscapeGame(game)?'is-landscape':'is-portrait'}`} onPointerEnter={()=>warmGame(game)}><button type="button" className="game-card-trigger" onFocus={()=>warmGame(game)} onClick={()=>onOpen(game)} aria-label={`Play ${game.name}`}><div className="game-cover"><GamePreview game={game} paused={paused}/><PersistentContinueBadge game={game}/></div></button><div className="game-card-info"><div><h3>{game.name}</h3>{creator&&<a className="tile-creator" href={profilePath({id:game.owner_id,username:creator})}>@{creator}</a>}</div><span className="mosaic-play" aria-hidden="true"><Icon name="play" fill="currentColor" size={16}/></span></div></article>;}
 export default function Play({params,search,term,setSearch}){
  const{platform,setPlatform,order,setOrder}=useBrowsePreferences();
  const[genre,setGenre]=useState('all'),[layout,setLayout]=useState('cards'),[paused,setPaused]=useState(false);
@@ -88,7 +88,7 @@ export default function Play({params,search,term,setSearch}){
    <div className="universe-heading">
     <h2 id="catalog-title">{headingTitle}</h2>
     <div className="universe-heading-actions">
-     {games.length>0&&<button type="button" className="random-play-btn" onClick={playRandom}><Icon name="spark" size={16}/><span>Random game</span></button>}
+     {games.length>0&&<button type="button" className="random-play-btn" onClick={playRandom}><Icon name="shuffle" size={16}/><span>Random game</span></button>}
      <a className="feed-jump-btn" href="/play"><SlopMark/><span>Swipe feed</span></a>
     </div>
    </div>

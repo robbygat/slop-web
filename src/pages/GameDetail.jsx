@@ -7,7 +7,7 @@ import {Icon} from '../components/Icon.jsx';
 import PhoneCode from '../components/PhoneCode.jsx';
 import {GamePlayer} from '../components/GamePlayer.jsx';
 import {canonicalGameUrl} from '../lib/game-links.js';
-import {navigate,profilePath} from '../lib/router.js';
+import {gamePath,navigate,profilePath,SAFE_HANDLE} from '../lib/router.js';
 import {gameFormat} from '../lib/game-format.js';
 import {gamePlatform} from '../lib/game-platforms.js';
 import {findGifs} from '../lib/giphy.js';
@@ -26,6 +26,7 @@ export default function GameDetail({game,onClose,discussionOnly=false,onPrevious
  const[gifOpen,setGifOpen]=useState(false),[gifQuery,setGifQuery]=useState(''),[gifs,setGifs]=useState([]),[gifLoading,setGifLoading]=useState(false),[selectedGif,setSelectedGif]=useState(null);
  const [recordPreview,setRecordPreview]=useState(false);
  const [details,setDetails]=useState(discussionOnly);
+ const challenge=(()=>{try{const p=new URLSearchParams(window.location.search);const rawBeat=Number(p.get('beat'));const rawBy=(p.get('by')||'').replace(/^@/,'');return Number.isSafeInteger(rawBeat)&&rawBeat>0?{beat:rawBeat,by:SAFE_HANDLE.test(rawBy)?rawBy:null}:null;}catch{return null;}})();
  const mayRecord=!!user&&!user.is_anonymous&&game.owner_id===user.id&&game.status==='published';
  const socialId=game.slug;
  const crown=useAsync(()=>loadFeedCrown(game.slug),[game.id,game.slug,user?.id]);
@@ -42,13 +43,14 @@ export default function GameDetail({game,onClose,discussionOnly=false,onPrevious
  if(recordPreview&&mayRecord)return <ManualPreviewRecorder key={`${game.id}:${user.id}`} game={game} onClose={()=>setRecordPreview(false)}/>;
  return <Modal title={game.name} onClose={()=>leave(onClose)} backLabel={backLabel} className={`game-detail theater-modal ${discussionOnly?'discussion-only':''} ${details?'show-details':''} ${!discussionOnly&&gameFormat(game).orientation!=='portrait'?'game-detail-wide':'theater-phone'}`}>
   {!discussionOnly&&error&&<Notice error={error}/>}
-  {!discussionOnly&&<div className="theater-toolbar"><div className="theater-first-place"><GameCrown holder={holder} compact error={crown.error} onRetry={crown.refresh}/></div><div className="theater-browse"><button disabled={!onPrevious} onClick={()=>leave(onPrevious)} aria-label="Previous game">←</button><button disabled={!onNext} onClick={()=>leave(onNext)} aria-label="Next game">→</button></div><div><button onClick={remix} aria-label="Make a game like this"><Icon name="spark" size={16}/><span>Make similar</span></button><button onClick={share} aria-label="Share game"><Icon name="share" size={16}/><span>{shared?'Link copied':'Share'}</span></button><button aria-expanded={details} aria-label={details?'Hide comments':'Show comments'} onClick={()=>setDetails(v=>!v)}><Icon name="social" size={17}/><span>{details?'Hide':'Comments'}</span></button></div></div>}
+  {!discussionOnly&&challenge&&<div className="theater-challenge" role="status"><Icon name="crown" size={15}/><span>{challenge.by?`Beat @${challenge.by}’s score`:'Challenge target'}</span><strong>{challenge.beat.toLocaleString()}</strong></div>}
+  {!discussionOnly&&<div className="theater-toolbar"><div className="theater-first-place"><GameCrown holder={holder} compact error={crown.error} onRetry={crown.refresh}/></div><div className="theater-browse"><button disabled={!onPrevious} onClick={()=>leave(onPrevious)} aria-label="Previous game">←</button><button disabled={!onNext} onClick={()=>leave(onNext)} aria-label="Next game">→</button></div><div><button onClick={remix} aria-label="Make a game like this"><Icon name="remix" size={16}/><span>Make similar</span></button><button onClick={share} aria-label="Share game"><Icon name="share" size={16}/><span>{shared?'Link copied':'Share'}</span></button><button aria-expanded={details} aria-label={details?'Hide comments':'Show comments'} onClick={()=>setDetails(v=>!v)}><Icon name="social" size={17}/><span>{details?'Hide':'Comments'}</span></button></div></div>}
   <div className="theater-layout">
    {!discussionOnly&&<GamePlayer ref={player} game={game} url={gameEntry(game)} title={game.name} previewVideo={previewVideo(game)} onEvent={refreshCrown} requireInteraction theater/>}
    <div className="game-discussion">
-    <div className="game-summary"><h3>{game.name}</h3>{game.profiles?.username&&<p className="muted"><a className="inline-link" href={profilePath({id:game.owner_id,username:game.profiles.username})} onClick={()=>onClose?.()}>by @{game.profiles.username}</a></p>}<GameCrown holder={holder} error={crown.error} onRetry={crown.refresh}/></div>
+    <div className="game-summary"><h3>{game.name}</h3><div className="game-summary-meta">{game.profiles?.username&&<a className="inline-link" href={profilePath({id:game.owner_id,username:game.profiles.username})} onClick={()=>onClose?.()}>by @{game.profiles.username}</a>}{game.remix_of&&<a className="remix-origin-pill" href={gamePath(game.remix_of)} onClick={()=>onClose?.()}><Icon name="remix" size={12}/>Remixed from original</a>}</div><GameCrown holder={holder} error={crown.error} onRetry={crown.refresh}/></div>
     {game.description&&<p className="game-description">{game.description}</p>}
-    <div className="game-actions"><Button variant={`small ${liked?'pink':'secondary'}`} icon="heart" aria-label={liked?'Unlike this game':'Like this game'} disabled={likeBusy} onClick={toggle}>{counts.data?.[0]?.likes||0}</Button><Button variant="small secondary" icon="share" onClick={share}>{shared?'Shared':'Share'}</Button><Button variant="small secondary" icon="spark" onClick={remix}>Make similar</Button>{gamePlatform(game)!=='desktop'&&<Button variant="small secondary" icon="connect" onClick={()=>setPhone(true)}>Play on phone</Button>}</div>
+    <div className="game-actions"><Button variant={`small ${liked?'pink':'secondary'}`} icon="heart" aria-label={liked?'Unlike this game':'Like this game'} disabled={likeBusy} onClick={toggle}>{counts.data?.[0]?.likes||0}</Button><Button variant="small secondary" icon="share" onClick={share}>{shared?'Shared':'Share'}</Button><Button variant="small secondary" icon="remix" onClick={remix}>Make similar</Button>{gamePlatform(game)!=='desktop'&&<Button variant="small secondary" icon="connect" onClick={()=>setPhone(true)}>Play on phone</Button>}</div>
     {mayRecord&&<Button variant="small secondary" onClick={()=>leave(()=>setRecordPreview(true))}>Record preview</Button>}
     <Notice error={error}/>
     <h3 className="discussion-title">Comments <span>{thread.data?.total_count||0}</span></h3>

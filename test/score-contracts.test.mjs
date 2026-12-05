@@ -30,6 +30,12 @@ test('late receipts, invalid scores and forged verification labels do not become
  for(const score of [-1,1.5,NaN,100000000])await assert.rejects(()=>createScoreRun({game:'night-drift',getSession:()=>null}).finish(score));
  const expected={owner,game:'night-drift',requestId,score:42};assert.throws(()=>parseScoreReceipt({...receipt(expected),score_authority:'verified_receipt'},expected));
  assert.equal(parseLeaderboard([{username:'player',score:7}])[0].authority,'community_unverified');
+ const nullHandle=parseLeaderboard([{user_id:owner,username:null,display_name:'Jim Gorald',score:33}])[0];
+ assert.equal(nullHandle.username,'Jim Gorald');
+ assert.equal(nullHandle.hasUsername,false);
+ const fallbackRow=parseLeaderboard([{user_id:owner,username:null,display_name:'',score:12}])[0];
+ assert.equal(fallbackRow.username,'Slop player');
+ assert.equal(fallbackRow.hasUsername,false);
 });
 
 test('explicit save retry retains the completed score and submission ID after a lost receipt',async()=>{

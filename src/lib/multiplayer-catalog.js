@@ -1,6 +1,6 @@
 import {discoveryBoundary} from './catalog-cursor.js';
 
-const columns='id,slug,name,description,thumb,play_count,created_at,owner_id,status,media_delete_authorized,published_bundle_path,bundle_version,multiplayer_mode,multiplayer_protocol,multiplayer_contract,preview_width,preview_height,preview_url,preview_status,supported_platforms,preview_video:game_preview_videos(video_path,poster_path,width,height,duration_ms)';
+const columns='id,slug,name,description,thumb,play_count,created_at,owner_id,status,media_delete_authorized,published_bundle_path,bundle_version,multiplayer_mode,multiplayer_protocol,multiplayer_contract,remix_of,preview_width,preview_height,preview_url,preview_status,supported_platforms,profiles(username,avatar_url,slop_look),preview_video:game_preview_videos(video_path,poster_path,width,height,duration_ms)';
 
 export const availableMultiplayerGame=game=>game?.status==='published'&&game.media_delete_authorized===false&&game.multiplayer_protocol==='turns-v1'&&game.multiplayer_mode==='match';
 

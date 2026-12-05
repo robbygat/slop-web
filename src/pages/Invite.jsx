@@ -43,7 +43,7 @@ export default function Invite({params}) {
   const complete=['ok','already','expired'].includes(outcome?.result);
   return <section className="invite-page" aria-labelledby="invite-title">
     <div className="invite-art"><RobotPortrait shell="core" alt="Your Slop is ready to play"/></div>
-    <div className="invite-content"><p className="invite-eyebrow">A friend saved you a spot</p><h1 id="invite-title">Play together.<br/>Take the crown.</h1>
+    <div className="invite-content"><h1 id="invite-title">Play together.<br/>Take the crown.</h1>
       <p className="invite-intro">Use your friend’s invite. You both get 50 Slop Coins when it’s accepted.</p>
       <div className="invite-code"><span>Invite code</span><strong>{code}</strong><CopyButton value={code} label="Copy code"/></div>
       <a className="button" href={`io.slop.game://invite?code=${code}`}>Open invite in Slop</a>

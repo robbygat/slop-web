@@ -37,6 +37,6 @@ export function CoinPanel({onClose,onBalance}){
    </section>
    <Notice error={error} onRetry={snapshot?undefined:load}/>
   </>}
-  <div className="coin-panel-notes"><p>Spend coins on new looks in the Shop.</p><p>Stripe payments are coming soon.</p></div>
+  <div className="coin-panel-notes"><p>Spend coins on new shells, faces, and glows in the Shop.</p><p>Earn more from daily drops, Quests, and holding crowns.</p></div>
  </Modal>;
 }

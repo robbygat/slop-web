@@ -147,13 +147,25 @@
   transition:transform 200ms cubic-bezier(.2,.8,.2,1),box-shadow 200ms ease,border-color 200ms ease;
 }
 .game-wall .mosaic-tile.is-landscape{grid-column:span 3}
-.mosaic-tile:hover,.mosaic-tile:focus-visible{
+.mosaic-tile:hover,.mosaic-tile:focus-within{
   transform:translateY(-3px);
   z-index:4;
   border-color:var(--blue-400);
   box-shadow:0 16px 36px rgba(0,20,54,.24);
 }
-.game-card.mosaic-tile:focus-visible{outline:2px solid var(--blue-400);outline-offset:2px}
+.game-card-trigger{
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  padding:0;
+  margin:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+}
+.game-card-trigger:focus-visible{outline:2px solid var(--blue-400);outline-offset:-2px;border-radius:14px}
 
 .mosaic-tile .game-cover{height:100%;width:100%;aspect-ratio:auto;border:0;border-radius:0;background:#0a1628;overflow:hidden}
 .mosaic-tile .game-preview{width:100%;height:100%;position:relative;overflow:hidden;background:linear-gradient(145deg,#0d2549,#061326)}
@@ -167,6 +179,7 @@
 .mosaic-tile .game-card-info{
   position:absolute;
   inset:auto 0 0;
+  z-index:2;
   display:flex;
   align-items:flex-end;
   gap:10px;
@@ -178,8 +191,10 @@
 }
 .mosaic-tile .game-card-info h3{font-size:clamp(13px,1.05vw,16px);font-weight:600;line-height:1.15;margin:0;letter-spacing:-.018em;color:#ffffff;text-wrap:balance}
 .mosaic-tile .game-card-info>div{min-width:0}
+.mosaic-tile a.tile-creator{pointer-events:auto;position:relative;display:inline-block;margin-top:2px;color:rgba(216,233,252,.84);text-decoration:none;transition:color 140ms ease}
+.mosaic-tile a.tile-creator:hover,.mosaic-tile a.tile-creator:focus-visible{color:#ffffff;text-decoration:underline;text-underline-offset:2px}
 .mosaic-play{background:#c5f564;color:#001e4c;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;flex:none;opacity:0;transform:scale(.88);transition:opacity 180ms ease,transform 180ms ease}
-.mosaic-tile:hover .mosaic-play,.mosaic-tile:focus-visible .mosaic-play{opacity:1;transform:scale(1)}
+.mosaic-tile:hover .mosaic-play,.mosaic-tile:focus-within .mosaic-play{opacity:1;transform:scale(1)}
 
 .wall-skeleton{grid-auto-rows:220px;gap:14px}
 .skeleton-card{border-radius:14px;background:var(--field);animation:brand-pulse 1.2s alternate infinite}

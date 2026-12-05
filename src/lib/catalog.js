@@ -10,43 +10,47 @@ import {readMultiplayerPage} from './multiplayer-catalog.js';
 import {filterSinglePlayer,singlePlayerGame} from './single-player-catalog.js';
 const discoveryPages=createPublicPageCache();
 const previewColumns=',preview_video:game_preview_videos(video_path,poster_path,width,height,duration_ms)';
-const columns='id,slug,name,description,thumb,play_count,created_at,owner_id,category,status,published_bundle_path,bundle_version,multiplayer_mode,preview_width,preview_height,supported_platforms,profiles(username,avatar_url,slop_look)';
+const columns='id,slug,name,description,thumb,play_count,created_at,owner_id,category,status,published_bundle_path,bundle_version,multiplayer_mode,multiplayer_protocol,multiplayer_contract,persistent,root_game_slug,remix_of,preview_width,preview_height,supported_platforms,profiles(username,avatar_url,slop_look)';
 export const loadMultiplayerPage=options=>readMultiplayerPage({...options,client:supabase,read:publicRead,names:publicGameNames});
 
-// Enrich games in parallel instead of three sequential network hops.
+// Enrich public names in parallel and only fetch bundle_manifest when persistent games are present.
 // No missing-column fallback is allowed to grant a persistent capability.
 async function enrichCatalogGames(input){
  if(!input.length)return input;
- const ids=input.map(game=>game.id);
- const [named,multiplayerRows,persistRows]=await Promise.all([
+ const persistentIds=input.filter(game=>game.persistent===true).map(game=>game.id);
+ const [named,manifestRows]=await Promise.all([
   publicGameNames(input),
-  publicRead(supabase.from('games').select('id,multiplayer_protocol,multiplayer_contract').in('id',ids)).catch(()=>null),
-  publicRead(supabase.from('games').select('id,persistent,root_game_slug,bundle_manifest').in('id',ids)).catch(()=>null),
+  persistentIds.length
+   ? publicRead(()=>supabase.from('games').select('id,bundle_manifest').in('id',persistentIds)).catch(()=>null)
+   : Promise.resolve(null),
  ]);
- const mpById=multiplayerRows?new Map(multiplayerRows.map(row=>[row.id,row])):null;
- const persistById=persistRows?new Map(persistRows.map(row=>[row.id,row])):null;
- return named.map(game=>{
-  const mp=mpById?.get(game.id),pers=persistById?.get(game.id);
-  return {
-   ...game,
-   ...(mpById?{multiplayer_protocol:mp?.multiplayer_protocol||null,multiplayer_contract:mp?.multiplayer_contract||null}:{}),
-   ...(persistById?{persistent:pers?.persistent===true,root_game_slug:pers?.root_game_slug||null,bundle_manifest:pers?.persistent===true?pers?.bundle_manifest:undefined}:{}),
-  };
- });
+ const manifestById=manifestRows?new Map(manifestRows.map(row=>[row.id,row.bundle_manifest])):null;
+ return named.map(game=>({
+  ...game,
+  multiplayer_protocol:game.multiplayer_protocol||null,
+  multiplayer_contract:game.multiplayer_contract||null,
+  persistent:game.persistent===true,
+  root_game_slug:game.root_game_slug||null,
+  remix_of:game.remix_of||null,
+  bundle_manifest:game.persistent===true?manifestById?.get(game.id):undefined,
+ }));
 }
 
 export async function loadGames({category='all',platform='all',search='',offset=0,owner}={}){
- let query=supabase.from('games').select(columns+previewColumns).eq('status','published').eq('media_delete_authorized',false).ilike('html','%slop.js%');
- if(category!=='all')query=query.eq('category',category);
- if(search.trim())query=query.ilike('name',`%${search.trim().replace(/[%_\\]/g,'').slice(0,80)}%`);
- if(owner)query=query.eq('owner_id',owner);
- query=filterPlatform(query,platform);
- return enrichCatalogGames(await publicRead(query.order('created_at',{ascending:false}).order('slug',{ascending:false}).range(offset,offset+23)));
+ const build=()=>{
+  let query=supabase.from('games').select(columns+previewColumns).eq('status','published').eq('media_delete_authorized',false).eq('has_slop_sdk',true);
+  if(category!=='all')query=query.eq('category',category);
+  if(search.trim())query=query.ilike('name',`%${search.trim().replace(/[%_\\]/g,'').slice(0,80)}%`);
+  if(owner)query=query.eq('owner_id',owner);
+  query=filterPlatform(query,platform);
+  return query.order('created_at',{ascending:false}).order('slug',{ascending:false}).range(offset,offset+23);
+ };
+ return enrichCatalogGames(await publicRead(build,{retries:1}));
 }
 export async function loadGame(name){
- const resolved=await publicRead(supabase.rpc('resolve_public_game_name',{p_name:name}));
+ const resolved=await publicRead(()=>supabase.rpc('resolve_public_game_name',{p_name:name}),{retries:1});
  if(!resolved?.slug)throw new Error('This game is not available.');
- const game=await publicRead(supabase.from('games').select(columns+previewColumns).eq('slug',resolved.slug).eq('status','published').eq('media_delete_authorized',false).single());
+ const game=await publicRead(()=>supabase.from('games').select(columns+previewColumns).eq('slug',resolved.slug).eq('status','published').eq('media_delete_authorized',false).single(),{retries:1});
  const [enriched]=await enrichCatalogGames([game]);
  return {...enriched,public_name:resolved.name||null};
 }
@@ -72,20 +76,26 @@ export async function loadDiscoveryPage({cursor=null,order='popular',platform='a
 }
 async function readDiscoveryPage({cursor,order,platform,search,limit}){
  const metric=order==='popular'?'qualified_play_count':'created_at';
- let query=filterSinglePlayer(supabase.from('games').select(columns+',multiplayer_protocol,qualified_play_count,preview_url,preview_status,preview_video:game_preview_videos(video_path,poster_path,width,height,duration_ms)')
-  .eq('status','published').eq('media_delete_authorized',false).ilike('html','%slop.js%'));
- query=filterPlatform(query,platform);
- if(cursor){
-  query=query.or(discoveryBoundary(cursor,order));
- }
- if(search.trim())query=query.ilike('name',`%${search.trim().replace(/[%_\\]/g,'').slice(0,80)}%`);
- if(order==='popular')query=query.order(metric,{ascending:false});
- const rows=await publicRead(query.order('created_at',{ascending:false}).order('slug',{ascending:false}).limit(limit+1));
+ const build=()=>{
+  let query=filterSinglePlayer(supabase.from('games').select(columns+',qualified_play_count,preview_url,preview_status,preview_video:game_preview_videos(video_path,poster_path,width,height,duration_ms)')
+   .eq('status','published').eq('media_delete_authorized',false).eq('has_slop_sdk',true));
+  query=filterPlatform(query,platform);
+  if(cursor){
+   query=query.or(discoveryBoundary(cursor,order));
+  }
+  if(search.trim())query=query.ilike('name',`%${search.trim().replace(/[%_\\]/g,'').slice(0,80)}%`);
+  if(order==='popular')query=query.order(metric,{ascending:false});
+  return query.order('created_at',{ascending:false}).order('slug',{ascending:false}).limit(limit+1);
+ };
+ const rows=await publicRead(build,{retries:1});
  const games=rows.slice(0,limit),last=games.at(-1);
  return {games:await enrichCatalogGames(games.filter(singlePlayerGame)),next:rows.length>limit&&last?{slug:last.slug,created_at:last.created_at,plays:Number(last.qualified_play_count)||0}:null};
 }
 export const popularGames=async(platform='all')=>{
- let query=filterSinglePlayer(supabase.from('games').select(columns+',multiplayer_protocol,qualified_play_count').eq('status','published').eq('media_delete_authorized',false).ilike('html','%slop.js%').gt('qualified_play_count',0));
- query=filterPlatform(query,platform);
- return enrichCatalogGames((await publicRead(query.order('qualified_play_count',{ascending:false}).order('slug').limit(8))).filter(singlePlayerGame));
+ const build=()=>{
+  let query=filterSinglePlayer(supabase.from('games').select(columns+',qualified_play_count').eq('status','published').eq('media_delete_authorized',false).eq('has_slop_sdk',true).gt('qualified_play_count',0));
+  query=filterPlatform(query,platform);
+  return query.order('qualified_play_count',{ascending:false}).order('slug').limit(8);
+ };
+ return enrichCatalogGames((await publicRead(build,{retries:1})).filter(singlePlayerGame));
 };

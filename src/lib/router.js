@@ -103,6 +103,10 @@ export function parseRoute(loc=typeof window!=='undefined'?window.location:{path
   return {path:'invite',params:next,canonical:null};
  }
  const trimmed=pathname.replace(/^\/+|\/+$/g,'');
+ if(trimmed==='activity'){
+  params.set('tab','activity');
+  return {path:'social',params,canonical:'/social?tab=activity'};
+ }
  if(trimmed==='create'||trimmed==='connect'||isLegacyCreationRoute(trimmed)){
   return {path:'connect',params,canonical:trimmed==='create'?null:`/create${loc.search||''}`};
  }

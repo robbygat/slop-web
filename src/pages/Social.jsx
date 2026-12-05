@@ -161,8 +161,8 @@ function CrownBoard({user, following, requireAuth, revision, paused, onPlay, onP
     if(pending.current)return;
     pending.current=true;const current=++request.current;setLoading(true);setError(null);
     try {
-      const page=await loadDiscoveryPage({order:'new',platform:'mobile',limit:16});
-      const rows=page.games.length?await publicRead(supabase.rpc('game_crowns',{p_games:page.games.map(game=>game.slug)}),{timeoutMs:7000}):[];
+      const page=await loadDiscoveryPage({order:'popular',platform:'all',limit:16});
+      const rows=page.games.length?await publicRead(()=>supabase.rpc('game_crowns',{p_games:page.games.map(game=>game.slug)}),{timeoutMs:7000,retries:1}):[];
       if(live.current&&current===request.current)setEntries(crownBoardEntries(page.games,rows));
     } catch(failure) {if(live.current&&current===request.current)setError(new Error('The crown board could not refresh. Try again in a moment.'));}
     finally {if(live.current&&current===request.current){pending.current=false;setLoading(false);}}
@@ -214,7 +214,7 @@ function PersonRibbon({person, following, busy, own, onFollow, onOpen, animated}
 
 async function profileStats(id) {
   const queries = [
-    supabase.from('games').select('id', {count: 'exact', head: true}).eq('owner_id', id).eq('status', 'published').eq('media_delete_authorized', false).ilike('html', '%slop.js%'),
+    supabase.from('games').select('id', {count: 'exact', head: true}).eq('owner_id', id).eq('status', 'published').eq('media_delete_authorized', false).eq('has_slop_sdk', true),
     supabase.from('follows').select('follower_id', {count: 'exact', head: true}).eq('following_id', id),
     supabase.from('follows').select('following_id', {count: 'exact', head: true}).eq('follower_id', id),
   ];

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CREATE_SPARKS,createBuildPrompt} from '../src/lib/create-brief.js';
+import {CREATE_SPARKS,createBuildPrompt,nextRandomIdea} from '../src/lib/create-brief.js';
 
 test('a copied create brief sends a private draft even for an auto-publish connection',()=>{
  const prompt=createBuildPrompt({idea:'A balancing game with a silly robot.'});
@@ -23,4 +23,12 @@ test('custom ideas are preserved and empty or unsupported briefs cannot be copie
  for(const idea of ['', '  ', null, {}, 'x'.repeat(1201)])assert.equal(createBuildPrompt({idea}),'');
  assert.equal(createBuildPrompt({idea:'My game',target:'console'}),'');
  for(const spark of CREATE_SPARKS.filter(s=>s.idea))assert.ok(createBuildPrompt({idea:spark.idea}));
+});
+test('idea pool has deep variety, avoids back-to-back repeats, and enforces anti-chrome + CPU bot guidance',()=>{
+ assert.ok(CREATE_SPARKS.length>=15);
+ const first=CREATE_SPARKS[0].idea;
+ for(let i=0;i<10;i++)assert.notEqual(nextRandomIdea(first),first);
+ const prompt=createBuildPrompt({idea:'A bumper arena against 7 rival AI bots.'});
+ assert.match(prompt,/CPU\/AI rivals or bots/);
+ assert.match(prompt,/never build in-game Pause, Mute, Settings/);
 });
