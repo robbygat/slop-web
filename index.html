@@ -9,13 +9,22 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.slop.game https://yqlolbebqfsodqgjlbeh.supabase.co; font-src 'self'; media-src 'self' blob: https://api.slop.game https://yqlolbebqfsodqgjlbeh.supabase.co; connect-src 'self' https://api.slop.game wss://api.slop.game https://yqlolbebqfsodqgjlbeh.supabase.co wss://yqlolbebqfsodqgjlbeh.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
   <script src="/appearance.js"></script>
-  <style>:root{background:#0a101b}:root[data-theme=light]{background:#edf5ff}body{margin:0;min-height:100dvh}</style>
-  <title>Slop — Instant playable worlds.</title>
-  <meta name="description" content="Play, share, download for offline, and make AI games right in your browser on Slop. By AI Slop Inc.">
-  <meta property="og:title" content="Slop — Instant playable worlds.">
-  <meta property="og:description" content="Instant playable AI games across web, iOS, and Android. By AI Slop Inc.">
-  <meta property="og:image" content="https://slop.game/assets/brand/slop-badge-512.png">
+  <style>:root{background:#0a101b}:root[data-theme=light]{background:#edf5ff}body{margin:0;min-height:100dvh;color:#f3f7ff;font-family:system-ui,-apple-system,sans-serif}.seo-ssr{max-width:980px;margin:0 auto;padding:32px 24px 64px;line-height:1.6}.seo-ssr a{color:#7cc0ff;text-underline-offset:3px}.seo-ssr h1{font-size:clamp(28px,5vw,48px);line-height:1.1;margin:12px 0}.seo-ssr h2{font-size:20px;margin:28px 0 12px}.seo-ssr ul{padding-left:20px}.seo-ssr nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;font-size:14px}.seo-ssr img{max-width:100%;height:auto;border-radius:14px}</style>
+  <title>Slop Games — Play &amp; Make Free Instant AI Games</title>
+  <meta name="description" content="Play 190+ free instant browser and mobile games, chase global crowns, save games for offline play, and make your own AI games on Slop (slop.game).">
+  <!-- SEO:ROBOTS -->
+  <meta property="og:site_name" content="Slop">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Slop Games — Play &amp; Make Free Instant AI Games">
+  <meta property="og:description" content="Play 190+ free instant AI games across web, iOS, and Android, chase high scores, and create your own games on Slop.">
+  <meta property="og:image" content="https://slop.game/assets/brand/game-wall-poster.jpg">
+  <meta property="og:image:width" content="1600">
+  <meta property="og:image:height" content="874">
   <meta property="og:url" content="https://slop.game/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Slop Games — Play &amp; Make Free Instant AI Games">
+  <meta name="twitter:description" content="Play 190+ free instant AI games across web, iOS, and Android, chase high scores, and create your own games on Slop.">
+  <meta name="twitter:image" content="https://slop.game/assets/brand/game-wall-poster.jpg">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-slop-cobalt.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -25,10 +34,13 @@
   <link rel="preload" href="/assets/fonts/Outfit-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="/assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://api.slop.game">
+  <!-- SEO:JSONLD:START -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://slop.game/#organization","name":"AI Slop Inc.","alternateName":"Slop","url":"https://slop.game/","logo":{"@type":"ImageObject","url":"https://slop.game/assets/brand/slop-badge-512.png","width":512,"height":512},"sameAs":["https://aislopinc.com"]},{"@type":"WebSite","@id":"https://slop.game/#website","name":"Slop","alternateName":["Slop Games","slop.game"],"url":"https://slop.game/","publisher":{"@id":"https://slop.game/#organization"},"description":"Play, share, download for offline, and make instant AI games across web, iOS, and Android."},{"@type":"SoftwareApplication","@id":"https://slop.game/#app","name":"Slop","applicationCategory":"GameApplication","operatingSystem":"Web, iOS, Android","url":"https://slop.game/","publisher":{"@id":"https://slop.game/#organization"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- SEO:JSONLD:END -->
 </head>
 <body>
-  <div id="root"></div>
-  <noscript>Slop needs JavaScript to play games. Please enable it and reload.</noscript>
+  <div id="root"><!-- SEO:ROOT --></div>
+  <noscript>Slop needs JavaScript to play games. Browse the <a href="/games/">complete Slop game index</a> or enable JavaScript and reload.</noscript>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

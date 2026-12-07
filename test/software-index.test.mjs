@@ -85,11 +85,11 @@ test('permanent index links use stable identities while existing canonical root 
   const read = reader([game('mcp-original'), game('home')], {readNames: async () => [{game_slug: 'mcp-original', name: 'night-drift'}]});
   const published = await collectPublishedSoftware(read.options);
   const routes = gameRoutes(published);
-  assert.equal(routes.get('night-drift').canonical, 'https://slop.game/night-drift');
-  assert.equal(routes.get('mcp-original').canonical, 'https://slop.game/night-drift');
-  assert.equal(routes.get('play/mcp-original').canonical, 'https://slop.game/night-drift');
-  assert.equal(routes.get('g/mcp-original').canonical, 'https://slop.game/night-drift');
-  assert.equal(routes.get('play/home').canonical, 'https://slop.game/g/home');
+  assert.equal(routes.get('night-drift').canonical, 'https://slop.game/night-drift/');
+  assert.equal(routes.get('mcp-original').canonical, 'https://slop.game/night-drift/');
+  assert.equal(routes.get('play/mcp-original').canonical, 'https://slop.game/night-drift/');
+  assert.equal(routes.get('g/mcp-original').canonical, 'https://slop.game/night-drift/');
+  assert.equal(routes.get('play/home').canonical, 'https://slop.game/g/home/');
   assert.equal(softwareCatalog(published, timestamp).software.find(row => row.slug === 'mcp-original').url, 'https://slop.game/play/mcp-original/');
 });
 
@@ -142,7 +142,7 @@ test('reviewed platform Run Infinite is included without inventing a browser bun
   assert.deepEqual(item.platforms, ['mobile']);
   const html = renderPlatformGame(PLATFORM_SOFTWARE[0]);
   assert.ok(html.includes('Rotate around a square tube in space, jump the gaps, outrun the shrinking ribbon.'));
-  assert.ok(html.includes('href="/#/download"'));
+  assert.ok(html.includes('href="/download/"'));
   assert.ok(!html.includes('iframe')); assert.ok(!html.includes('air-hockey'));
 });
 

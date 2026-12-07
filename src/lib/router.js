@@ -4,7 +4,7 @@ import {normalizeInviteCode} from './invite-links.js';
 import {isLegacyCreationRoute,playerRoutePath} from './player-navigation.js';
 
 export const SAFE_HANDLE=/^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
-const STATIC_PREFIXES=['/assets/','/downloads/','/game-frame/','/mcp/','/games/','/delete-account'];
+const STATIC_PREFIXES=['/assets/','/downloads/','/game-frame/','/mcp/','/games/','/delete-account','/support/','/privacy/','/tos/','/terms/','/about/'];
 const STATIC_FILES=/\.(?:html|txt|xml|json|png|jpg|jpeg|webp|svg|ico|mp4|webm|mov|apk|js|css|woff2?|ttf|glb|wasm)$/i;
 const ROUTE_TO_PATH={
  home:'/',
@@ -79,6 +79,12 @@ export function parseRoute(loc=typeof window!=='undefined'?window.location:{path
  if(pathname==='/home'||pathname==='/home/'){
   const slug=params.get('game');
   return {path:'home',params,canonical:slug&&SLUG.test(slug)?gamePath(slug):'/'};
+ }
+ if(pathname==='/play.html'){
+  const slug=params.get('slug')||params.get('game');
+  return slug&&SLUG.test(slug)
+   ? {path:'home',params:new URLSearchParams({game:slug}),canonical:gamePath(slug)}
+   : {path:'feed',params,canonical:'/play'};
  }
  if(pathname==='/play'||pathname==='/play/'){
   return {path:'feed',params,canonical:null};

@@ -38,6 +38,8 @@ export default function Play({params,search,term,setSearch}){
  const online=useOnlineStatus();
  const[genre,setGenre]=useState('all');
  const[selected,setSelected]=useState(null),[games,setGames]=useState([]),[next,setNext]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(null),[retry,setRetry]=useState(0),[dailyVersion,setDailyVersion]=useState(0);
+ const requestedGame=params.get('game');
+ const[heroMounted,setHeroMounted]=useState(()=>!params.get('game'));
  const[recent,setRecent]=useState(readRecent);
  const epoch=useRef(0),pending=useRef(false),continuation=useRef(null);
  const openGame=useCallback(game=>{
@@ -87,11 +89,21 @@ export default function Play({params,search,term,setSearch}){
  // When filtering by a specific genre, pull remaining games in one larger batch so smaller categories (Racing, Sports) fill immediately.
  useEffect(()=>{if(genre!=='all'&&!isMultiplayer&&genre!=='offline'&&visibleGames.length<20&&next&&!loading&&!error&&games.length<240)void loadMore(180);},[genre,isMultiplayer,visibleGames.length,next,loading,error,games.length]);
  useEffect(()=>{if(!next||loading||error||selected||isOfflineView||!continuation.current)return;const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)void loadMore();},{rootMargin:'650px'});observer.observe(continuation.current);return()=>observer.disconnect();},[next,loading,error,selected,isOfflineView]);
+ useEffect(()=>{if(!requestedGame&&!selected)setHeroMounted(true);},[requestedGame,selected]);
+ useEffect(()=>{
+  if(selected?.name){
+   document.title=`Play ${selected.name} Free Online — Slop Games`;
+   const meta=document.querySelector('meta[name="description"]');
+   if(meta&&selected.description)meta.setAttribute('content',`Play ${selected.name} free in your browser on Slop. ${selected.description.trim().slice(0,180)}`);
+  }else if(!requestedGame){
+   document.title='Slop Games — Play & Make Free Instant AI Games';
+  }
+ },[selected,requestedGame]);
  const selectedIndex=visibleGames.findIndex(g=>g.id===selected?.id);
  const genreLabel=genre==='offline'?'Saved offline':(GAME_GENRES.find(([id])=>id===genre)?.[1]||'All');
  const headingTitle=search.trim()?`Results for “${search.trim()}”`:isOfflineView?'Saved offline games':genre!=='all'?`${genreLabel} games`:order==='popular'?'Popular games':'Newest games';
  return <div className="brand-home">
-  <Hero suspended={!!selected}/>
+  {heroMounted&&<Hero suspended={!!selected}/>}
   <section className="game-universe" id="discover" aria-labelledby="catalog-title">
    <h2 id="catalog-title" className="sr-only">{headingTitle}</h2>
    <div className="discover-bar">

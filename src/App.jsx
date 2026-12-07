@@ -81,9 +81,22 @@ export default function App(){
 
  useEffect(()=>{const t=setTimeout(()=>setSearch(term),250);return()=>clearTimeout(t);},[term]);
  useEffect(()=>{
-  const labels={home:'Home',feed:'Play',multiplayer:'Multiplayer',quests:'Quests',social:'Social',shop:'Shop',you:'You',connect:'Create',download:'Get the app',settings:'Your account',invite:'You’re invited'};
+  if(route.path==='home'&&route.params.get('game'))return;
+  const titles={
+   home:'Slop Games — Play & Make Free Instant AI Games',
+   feed:'Play Free Instant AI Games — Slop',
+   multiplayer:'Multiplayer Browser & Mobile Games — Slop',
+   quests:'Daily Quests & Challenges — Slop',
+   social:'Community, Creators & Crown Rivals — Slop',
+   shop:'Character Shop — Slop',
+   you:'Your Profile — Slop',
+   connect:'Create & Publish AI Games — Slop',
+   download:'Download Slop App & Offline Games — Slop',
+   settings:'Account Settings — Slop',
+   invite:'You’re Invited to Slop',
+  };
   const handle=route.path==='social'?route.params.get('handle'):null;
-  document.title=(handle?`@${handle}`:(labels[route.path]||'Slop'))+' · Slop';
+  document.title=handle?`@${handle} — Creator Profile | Slop Games`:(titles[route.path]||'Slop Games — Play & Make Free Instant AI Games');
  },[route.path,route.params]);
 
  const desktopNav=<nav aria-label="Main navigation">{DESKTOP_TABS.map(([id,label,icon])=><a href={routeHref(id)} key={id} className={`nav-item ${route.path===id?'active':''} nav-${id}`} aria-label={label} title={label} aria-current={route.path===id?'page':undefined}><span className="nav-icon"><NavIcon name={icon}/></span><span className="nav-label">{label}</span></a>)}</nav>;

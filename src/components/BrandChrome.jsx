@@ -32,12 +32,12 @@ export function BrandFooter(){
     <img className="brand-badge-img" src="/assets/brand/slop-badge-128.png" width="28" height="28" alt=""/>
     <span>Slop.game</span>
    </a>
-   <nav className="footer-links" aria-label="Footer"><a href="/play">Play</a><a href="/multiplayer">Multiplayer</a><a href="/quests">Quests</a><a href="/create">Create</a><a href="/shop">Shop</a><a href="/download">Get the app</a><a href="/games/">Game index</a><a href="/support.html">Support</a></nav>
+   <nav className="footer-links" aria-label="Footer"><a href="/play">Play</a><a href="/multiplayer">Multiplayer</a><a href="/quests">Quests</a><a href="/create">Create</a><a href="/shop">Shop</a><a href="/download">Get the app</a><a href="/games/">Game index</a><a href="/about/">About</a><a href="/support/">Support</a></nav>
    <DownloadLinks/>
   </div>
   <div className="footer-bottom">
    <a className="footer-company" href="https://aislopinc.com" target="_blank" rel="noopener noreferrer">© {new Date().getFullYear()} AI Slop Inc.</a>
-   <nav aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+   <nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/tos/">Terms</a></nav>
    <Appearance/>
   </div>
  </footer>;

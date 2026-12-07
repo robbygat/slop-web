@@ -1,3 +1,15 @@
 User-agent: *
 Allow: /
 Disallow: /mcp/pair
+Disallow: /game-frame/
+Disallow: /downloads/
+Disallow: /NewSite/
+Disallow: /invite/
+Disallow: /open/
+Disallow: /studio/
+Disallow: /studio.html
+Disallow: /profile.html
+Disallow: /assets/brand/lift/*.mp4
+Disallow: /assets/brand/game-wall*.mp4
+
+Sitemap: https://slop.game/sitemap.xml

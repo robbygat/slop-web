@@ -1,2 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://slop.game/</loc></url><url><loc>https://slop.game/about.html</loc></url><url><loc>https://slop.game/support.html</loc></url><url><loc>https://slop.game/privacy.html</loc></url><url><loc>https://slop.game/terms.html</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://slop.game/</loc></url>
+  <url><loc>https://slop.game/games/</loc></url>
+  <url><loc>https://slop.game/play/</loc></url>
+  <url><loc>https://slop.game/create/</loc></url>
+  <url><loc>https://slop.game/multiplayer/</loc></url>
+  <url><loc>https://slop.game/download/</loc></url>
+  <url><loc>https://slop.game/offline/</loc></url>
+  <url><loc>https://slop.game/social/</loc></url>
+  <url><loc>https://slop.game/quests/</loc></url>
+  <url><loc>https://slop.game/shop/</loc></url>
+  <url><loc>https://slop.game/about/</loc></url>
+  <url><loc>https://slop.game/support/</loc></url>
+  <url><loc>https://slop.game/privacy/</loc></url>
+  <url><loc>https://slop.game/tos/</loc></url>
+</urlset>

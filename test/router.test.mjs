@@ -53,6 +53,13 @@ test('route helpers emit clean paths and keep static/external URLs out of SPA in
  assert.equal(isSpaHref('/play','https://slop.game'),true);
  assert.equal(isSpaHref('/@rob','https://slop.game'),true);
  assert.equal(isSpaHref('/privacy.html','https://slop.game'),false);
+ assert.equal(isSpaHref('/privacy/','https://slop.game'),false);
+ assert.equal(isSpaHref('/tos/','https://slop.game'),false);
+ assert.equal(isSpaHref('/support/','https://slop.game'),false);
+ assert.equal(isSpaHref('/about/','https://slop.game'),false);
  assert.equal(isSpaHref('/games/','https://slop.game'),false);
+ assert.equal(isSpaHref('/games/racing/','https://slop.game'),false);
+ assert.equal(parseRoute({pathname:'/play.html',search:'?slug=night-drift',hash:''}).canonical,'/night-drift');
+ assert.equal(parseRoute({pathname:'/play.html',search:'',hash:''}).canonical,'/play');
  assert.equal(isSpaHref('https://play.google.com/store/apps/details?id=game.slop.api','https://slop.game'),false);
 });
