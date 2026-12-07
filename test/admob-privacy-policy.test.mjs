@@ -14,7 +14,7 @@ test('privacy aliases publish the same October 1 policy with retained public con
   assert.match(canonical, /privacy policy, updated October 1, 2026/);
   assert.match(canonical, /href="\/delete-account\/"/);
   assert.match(canonical, /not directed to children under 13/);
-  assert.match(canonical, /aria-current="page" href="\/privacy"/);
+  assert.match(canonical, /aria-current="page" href="\/privacy\/"/);
   assert.equal((canonical.match(/<h2>Advertising and privacy choices<\/h2>/g) || []).length, 1);
 });
 
