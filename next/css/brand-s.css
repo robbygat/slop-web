@@ -1,0 +1,158 @@
+/* brand-s.css — the Slop "S" mark + cold-start intro. Pairs with js/brand-s.js.
+   Everything is .sm- prefixed. Colours: Slop Blue #61A6E4, cerulean #3F81C3, frost #BFE0FA,
+   stage #05080F. Only transform/opacity ever animate. */
+
+/* ── Mark ─────────────────────────────────────────────────────────── */
+.sm-mark {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--sm-size, 96px);
+  height: var(--sm-size, 96px);
+  line-height: 0;
+  vertical-align: middle;
+  isolation: isolate;
+}
+.sm-mark > .sm-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* The app's iris glow: 1.9x the mark, Slop Blue .24 -> cerulean .10 at 48% -> clear. */
+.sm-mark > .sm-glow {
+  position: absolute;
+  inset: -45%;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(97, 166, 228, 0.24), rgba(63, 129, 195, 0.1) 48%, rgba(63, 129, 195, 0));
+}
+
+/* ── Intro overlay ────────────────────────────────────────────────── */
+.sm-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  contain: strict;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sm-intro-stage {
+  position: absolute;
+  inset: 0;
+  background: #05080f;
+  will-change: opacity;
+}
+/* Stage aura: Slop Blue .16 -> cerulean .06 at 52%, centred a touch above middle (app: 48%). */
+.sm-intro-aura {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(97, 166, 228, 0.16), rgba(63, 129, 195, 0.06) 52%, rgba(63, 129, 195, 0));
+  will-change: transform, opacity;
+}
+.sm-intro-fly {
+  position: absolute;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.sm-intro-grow {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+.sm-intro-grow > .sm-mark {
+  display: block;
+}
+/* Iris glow sized to the app's base S (box / 1.16 * 1.9 = 1.638 box). */
+.sm-intro-glow {
+  position: absolute;
+  inset: -31.9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(97, 166, 228, 0.24), rgba(63, 129, 195, 0.1) 48%, rgba(63, 129, 195, 0));
+  will-change: transform, opacity;
+}
+.sm-intro-caption {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 32px);
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+  font-family: 'Slop Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.45px;
+  color: #bfe0fa;
+  -webkit-font-smoothing: antialiased;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ── S mask (createSMask) ─────────────────────────────────────────────
+   The element shows only through the S; .is-open drops the mask and every transform. */
+.sm-smask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: layout paint;
+}
+.sm-smask-hole {
+  position: absolute;
+  transform-origin: 0 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  will-change: transform;
+}
+.sm-smask-view {
+  position: absolute;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.sm-smask-view > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sm-smask-view > :is(video, img, canvas, picture) {
+  object-fit: cover;
+}
+.sm-smask.is-open .sm-smask-hole {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  will-change: auto;
+}
+.sm-smask.is-open .sm-smask-view {
+  will-change: auto;
+}
+
+/* ── Pre-mount cover ──────────────────────────────────────────────────
+   Set html.sm-intro-pending from an inline <head> script (see js/brand-s.js) so the page never
+   flashes before the intro mounts. Purely visual (no pointer capture), and it self-releases
+   after 2.4 s if the module never runs. */
+html.sm-intro-pending::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: #05080f;
+  pointer-events: none;
+  animation: sm-pending-release 1ms linear 2.4s both;
+}
+@keyframes sm-pending-release {
+  to { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.sm-intro-pending::after { display: none; }
+}

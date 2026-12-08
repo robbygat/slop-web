@@ -1,7 +1,8 @@
-const CACHE = 'slop-shell-v2';
+const CACHE = 'slop-shell-v3';
+// The app's shell lives at /home/. "/" is the company homepage and is never cached here.
+const SHELL = '/home/';
 const PRECACHE = [
-  '/',
-  '/index.html',
+  SHELL,
   '/manifest.webmanifest',
   '/appearance.js',
   '/favicon-slop-cobalt.svg',
@@ -35,19 +36,21 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
+  // The homepage's own files are left to the browser, so the page and its scripts never drift apart.
+  if (/^\/(?:css|js|vendor|worlds|media|og|icons)\//.test(url.pathname)) return;
 
   // Navigation requests: network first, fallback cleanly to cached app shell offline.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then(res => {
-          if (res.ok && (url.pathname === '/' || url.pathname === '/index.html')) {
+          if (res.ok && /^\/(?:home|play)\/?$/.test(url.pathname)) {
             const copy = res.clone();
-            caches.open(CACHE).then(cache => cache.put('/index.html', copy)).catch(() => {});
+            caches.open(CACHE).then(cache => cache.put(SHELL, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match('/index.html').then(hit => hit || caches.match('/'))),
+        .catch(() => caches.match(SHELL)),
     );
     return;
   }

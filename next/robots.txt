@@ -1,0 +1,25 @@
+# slop.game. Written by next/seo/build.mjs.
+User-agent: *
+Allow: /
+
+# This site's internals: the page generator, labs, review clips and raw World bundles
+# (each World has its own page; the bundle only runs inside the player).
+Disallow: /seo/
+Disallow: /lab.html
+Disallow: /brand-lab.html
+Disallow: /media/review/
+Disallow: /worlds/
+Disallow: /api/
+
+# Carried over from the current site (paths served by the Slop web app build).
+Disallow: /mcp/pair
+Disallow: /game-frame/
+Disallow: /downloads/
+Disallow: /NewSite/
+Disallow: /invite/
+Disallow: /open/
+Disallow: /studio/
+Disallow: /studio.html
+Disallow: /profile.html
+
+Sitemap: https://slop.game/sitemap.xml
