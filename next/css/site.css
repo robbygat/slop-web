@@ -369,7 +369,7 @@ dialog[open] { animation: dlg-in 0.32s var(--ease); }
   .shelf-head h2 { font-size: 40px; }
   .shelf-head .text-link { grid-column: 1; grid-row: auto; justify-self: start; padding-top: 6px; }
   .rail, .belt { gap: 12px; cursor: auto; }
-  .rail .tile { height: auto; width: 74vw; }
+  .rail .tile { height: min(68svh, 131.5vw); width: auto; }
   .belt { height: 62vw; }
   .make { grid-template-columns: 1fr; padding-top: 24px; }
   .make-line { font-size: 20px; }
