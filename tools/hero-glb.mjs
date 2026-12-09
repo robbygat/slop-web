@@ -425,14 +425,17 @@ async function build() {
   const manifest = {clips: HERO_CLIPS, codec: codecKey(), files: {}};
   let before = 0, after = 0;
   for (const [url, shapes] of await heroModels()) {
-    const src = readFileSync(join(NEXT, url));
+    // Sources may be packed (EXT_meshopt_compression); the hero copy is made from the plain model.
+    const packed = readFileSync(join(NEXT, url));
+    const {decodeSlopAvatarGlb} = await import(pathToFileURL(join(NEXT, 'vendor', 'slop-avatar-sdk.js')).href);
+    const src = Buffer.from(decodeSlopAvatarGlb(new Uint8Array(packed)));
     const slimmed = slim(keepShapes(reorderVertices(explode(src)), shapes));
     const gz = gzipSync(encode(slimmed), {level: 9, memLevel: 9});
     if (!sameModel(slimmed, decodeHeroGlb(new Uint8Array(gunzipSync(gz))))) throw new Error(`round trip failed for ${url}`);
     const copy = heroCopyOf(url);
     writeFileSync(join(NEXT, copy), gz);
-    manifest.files[url] = {copy, source: sha(src), shapes: [...shapes].sort(), bytes: gz.length};
-    before += src.length; after += gz.length;
+    manifest.files[url] = {copy, source: sha(packed), shapes: [...shapes].sort(), bytes: gz.length};
+    before += packed.length; after += gz.length;
     console.log(`${copy}  ${(src.length / 1024).toFixed(0)} KB -> ${(gz.length / 1024).toFixed(0)} KB`);
   }
   writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);

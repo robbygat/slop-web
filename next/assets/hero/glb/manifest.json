@@ -4,21 +4,21 @@
     "wave",
     "pose_cool"
   ],
-  "codec": "ff791311988d2eba696a",
+  "codec": "14566d1f1f49f67163bf",
   "files": {
     "/assets/avatars/glb/base_female_full.glb": {
       "copy": "/assets/hero/glb/base_female_full.glb.gz",
-      "source": "17ae90823fa52427a916",
+      "source": "7a60fcb52e48f20d1125",
       "shapes": [
         "blink",
         "happy",
         "hype"
       ],
-      "bytes": 293636
+      "bytes": 348393
     },
     "/assets/avatars/glb/base_male_full.glb": {
       "copy": "/assets/hero/glb/base_male_full.glb.gz",
-      "source": "ce95b93aca3dad6463c7",
+      "source": "ac05631a611198ebd8cf",
       "shapes": [
         "blink",
         "chill",
@@ -26,145 +26,145 @@
         "happy",
         "smirk"
       ],
-      "bytes": 317642
+      "bytes": 363972
     },
     "/assets/avatars/glb/crown_diamond.glb": {
       "copy": "/assets/hero/glb/crown_diamond.glb.gz",
-      "source": "25dfdced57d07b2e73a8",
+      "source": "a279b30b6e0acf79e27d",
       "shapes": [
         "blink",
         "happy",
         "smirk"
       ],
-      "bytes": 22063
+      "bytes": 27907
     },
     "/assets/avatars/glb/crown_gold.glb": {
       "copy": "/assets/hero/glb/crown_gold.glb.gz",
-      "source": "b007095c1fc2e718ee5b",
+      "source": "84f38bb6b322138fca08",
       "shapes": [
         "blink",
         "chill",
         "cool",
         "happy"
       ],
-      "bytes": 22158
+      "bytes": 27325
     },
     "/assets/avatars/glb/gear_bucket_hat.glb": {
       "copy": "/assets/hero/glb/gear_bucket_hat.glb.gz",
-      "source": "72e66373a1fe7166bc0d",
+      "source": "7d9e2eb4014de8c4f110",
       "shapes": [
         "blink",
         "chill",
         "happy"
       ],
-      "bytes": 29131
+      "bytes": 38176
     },
     "/assets/avatars/glb/gear_cat_headphones.glb": {
       "copy": "/assets/hero/glb/gear_cat_headphones.glb.gz",
-      "source": "0aca642a05ffa1a99154",
+      "source": "6c799264e4d72b07711e",
       "shapes": [
         "blink",
         "happy"
       ],
-      "bytes": 30752
+      "bytes": 34814
     },
     "/assets/avatars/glb/hair_f_ponytail_sakura.glb": {
       "copy": "/assets/hero/glb/hair_f_ponytail_sakura.glb.gz",
-      "source": "7f3b0b01dd7726749c3b",
+      "source": "b5e945850a70bc8361cc",
       "shapes": [
         "blink",
         "happy",
         "hype"
       ],
-      "bytes": 81276
+      "bytes": 94086
     },
     "/assets/avatars/glb/hair_f_twintails_crimson.glb": {
       "copy": "/assets/hero/glb/hair_f_twintails_crimson.glb.gz",
-      "source": "13093138f3ddf86ebc54",
+      "source": "791921d60e34eea8409e",
       "shapes": [
         "blink",
         "happy"
       ],
-      "bytes": 94357
+      "bytes": 105823
     },
     "/assets/avatars/glb/hair_m_locs_gold.glb": {
       "copy": "/assets/hero/glb/hair_m_locs_gold.glb.gz",
-      "source": "fa25aff2fe33eabe3a98",
+      "source": "7cbb6e3e96c5452a6c37",
       "shapes": [
         "blink",
         "chill",
         "happy"
       ],
-      "bytes": 88587
+      "bytes": 104654
     },
     "/assets/avatars/glb/hair_m_spiky_amber.glb": {
       "copy": "/assets/hero/glb/hair_m_spiky_amber.glb.gz",
-      "source": "ec0c1798bdd50baee4fa",
+      "source": "e351bcc1330d1c02bc83",
       "shapes": [
         "blink",
         "cool",
         "happy"
       ],
-      "bytes": 62897
+      "bytes": 71033
     },
     "/assets/avatars/glb/hair_m_wolf_silver.glb": {
       "copy": "/assets/hero/glb/hair_m_wolf_silver.glb.gz",
-      "source": "6e73993542e4b61ec020",
+      "source": "1f265b7946e306fa06bd",
       "shapes": [
         "blink",
         "happy",
         "smirk"
       ],
-      "bytes": 54376
+      "bytes": 60870
     },
     "/assets/avatars/glb/jacket_chrome_puffer_male.glb": {
       "copy": "/assets/hero/glb/jacket_chrome_puffer_male.glb.gz",
-      "source": "69ac0c3a67593e360d07",
+      "source": "49a83cb02a4ad8ed1a0c",
       "shapes": [
         "blink",
         "chill",
         "happy"
       ],
-      "bytes": 193883
+      "bytes": 156423
     },
     "/assets/avatars/glb/jacket_moto_racer_male.glb": {
       "copy": "/assets/hero/glb/jacket_moto_racer_male.glb.gz",
-      "source": "1f7a1f6f5f1bd44873fc",
+      "source": "0e52755b6444be5a0d19",
       "shapes": [
         "blink",
         "cool",
         "happy"
       ],
-      "bytes": 179311
+      "bytes": 138150
     },
     "/assets/avatars/glb/jacket_sorcerer_coat_male.glb": {
       "copy": "/assets/hero/glb/jacket_sorcerer_coat_male.glb.gz",
-      "source": "7240664034c5e2cf1d96",
+      "source": "f3a2e1080cd4b17dbb9e",
       "shapes": [
         "blink",
         "happy",
         "smirk"
       ],
-      "bytes": 157940
+      "bytes": 117744
     },
     "/assets/avatars/glb/jacket_tech_zip_female.glb": {
       "copy": "/assets/hero/glb/jacket_tech_zip_female.glb.gz",
-      "source": "ed48562698e7cc829d7b",
+      "source": "ffc3d831dc8bedac2f79",
       "shapes": [
         "blink",
         "happy"
       ],
-      "bytes": 165545
+      "bytes": 129246
     },
     "/assets/avatars/glb/jacket_varsity_bomber_female.glb": {
       "copy": "/assets/hero/glb/jacket_varsity_bomber_female.glb.gz",
-      "source": "701178ad914239722ce8",
+      "source": "e64ae7034bff8a6b2211",
       "shapes": [
         "blink",
         "happy",
         "hype"
       ],
-      "bytes": 145953
+      "bytes": 112301
     }
   }
 }
