@@ -1,5 +1,5 @@
 export const CREATE_SPARKS = [
- {id:'rooftop-hop',title:'Rooftop edge hopper',idea:'An arcade runner where a tiny robot leaps between neon billboards in the rain. Land near the edge for a x3 multiplier, dive through glass shortcuts, and make restarts instant.'},
+ {id:'rooftop-hop',title:'Rooftop edge hopper',idea:'An arcade runner where a tiny runner leaps between neon billboards in the rain. Land near the edge for a x3 multiplier, dive through glass shortcuts, and make restarts instant.'},
  {id:'junk-stacker',title:'Wobbly cargo stacker',idea:'A physics game where a crane drops wild objects onto a rolling cart. Balance the towering stack over bumps, catch golden crates for bonus points, and survive sudden gusts of wind.'},
  {id:'mirror-relay',title:'Prism mirror puzzle',idea:'A crisp puzzle game where you rotate glass prisms to split and redirect a glowing laser into crystal targets in as few moves as possible.'},
  {id:'drift-canyon',title:'Sunset canyon drift',idea:'A one-thumb arcade drifter down a tight coastal switchback. Hold to slide around hairpins, skim guardrails to charge nitro, and overtake rival AI racers.'},

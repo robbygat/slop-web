@@ -21,7 +21,7 @@ export function createRobotAppearance({asOwner,result}){
  const profile=(client,owner)=>result(client.from('profiles').select('id,slop_look').eq('id',owner).single());
  const check=(actual,expected)=>{if(actual!==expected)throw new Error('Your account changed. Reopen your wardrobe.');};
  return {
-  load:expected=>asOwner(async(owner,client)=>{check(owner,expected);const [row,inventory]=await Promise.all([profile(client,owner),result(client.rpc('my_slop_cosmetics'))]);if(row.id!==owner||inventory?.authenticated!==true||!inventory.robot_catalog_version)throw new Error('Your robot wardrobe could not be loaded. Please try again.');return {look:row.slop_look||{},inventory};}),
+  load:expected=>asOwner(async(owner,client)=>{check(owner,expected);const [row,inventory]=await Promise.all([profile(client,owner),result(client.rpc('my_slop_cosmetics'))]);if(row.id!==owner||inventory?.authenticated!==true||!inventory.robot_catalog_version)throw new Error('Your wardrobe could not be loaded. Please try again.');return {look:row.slop_look||{},inventory};}),
   save:(expected,original,next)=>asOwner(async(owner,client)=>{check(owner,expected);const before=await profile(client,owner);if(before.id!==owner||!sameRobotLook(before.slop_look,original))throw new Error('Your character changed on another screen. Reopen your wardrobe to use the latest look.');const saved=robotEquipReceipt(await result(client.rpc('equip_slop_look',{p_look:next})),next);const after=await profile(client,owner);if(after.id!==owner||!sameRobotLook(after.slop_look,saved))throw new Error('Your character changed while saving. Reopen your wardrobe to see its latest look.');return saved;}),
  };
 }

@@ -18,7 +18,7 @@ export async function drawProfileCard(canvas,profile){
  cover(ctx,world,44,44,992,1260);
  const shade=ctx.createLinearGradient(0,600,0,1320);shade.addColorStop(0,'#10221700');shade.addColorStop(1,'#102217');ctx.fillStyle=shade;ctx.fillRect(44,600,992,740);
  ctx.fillStyle='#c5f564';ctx.fillRect(44,1290,992,586);
- ctx.fillStyle='#fff';ctx.textAlign='left';fitText(ctx,'Slop.game',105,160,650,58,750);
+ ctx.fillStyle='#fff';ctx.textAlign='left';fitText(ctx,'Slop',105,160,650,58,750);
  ctx.strokeStyle='#ffffff80';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(105,225,870,960,400);ctx.stroke();
  ctx.drawImage(shell,100,295,880,880);
  const face=document.createElement('canvas');face.width=320;face.height=Math.round(320/screen.aspect);drawFace(face,spec,screen.aspect,screen.radius,screen.shape==='circle',1.2);

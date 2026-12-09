@@ -11,9 +11,9 @@ export function BrandHeader({user,profile,signIn,navigation}){
  const header=useRef(null);
  useEffect(()=>{const node=header.current;const update=()=>document.documentElement.style.setProperty('--site-chrome-height',`${node.getBoundingClientRect().height}px`);const ro=new ResizeObserver(update);ro.observe(node);update();return()=>ro.disconnect();},[]);
  return <header className={`site-masthead ${user?'is-member':'is-guest'}`} ref={header}>
-  <a className="masthead-brand" href="/" aria-label="Slop.game home">
+  <a className="masthead-brand" href="/" aria-label="Slop home">
    <SlopMark className="masthead-logo"/>
-   <span>Slop.game</span>
+   <span>Slop</span>
   </a>
   <div className="masthead-navigation">{navigation}</div>
   <div className="masthead-actions">
@@ -28,9 +28,9 @@ export function BrandHeader({user,profile,signIn,navigation}){
 export function BrandFooter(){
  return <footer className="site-footer compact-footer">
   <div className="footer-main">
-   <a className="footer-brand" href="/" aria-label="Slop.game home">
+   <a className="footer-brand" href="/" aria-label="Slop home">
     <img className="brand-badge-img" src="/assets/brand/slop-badge-128.png" width="28" height="28" alt=""/>
-    <span>Slop.game</span>
+    <span>Slop</span>
    </a>
    <nav className="footer-links" aria-label="Footer"><a href="/play">Play</a><a href="/multiplayer">Multiplayer</a><a href="/quests">Quests</a><a href="/create">Create</a><a href="/shop">Shop</a><a href="/download">Get the app</a><a href="/games/">Game index</a><a href="/about/">About</a><a href="/support/">Support</a></nav>
    <DownloadLinks/>
