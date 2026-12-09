@@ -48,3 +48,28 @@ export const EMOTES = [
   {id: 'pose_cool', label: 'Pose'},
   {id: 'pose_shrug', label: 'Shrug'},
 ];
+
+// Emotes the hero may play, per line-up and character. Each was checked frame by frame in
+// the real hero (2026-12-09, HANDOFF-HANDS.md): no arm behind, through or touching a
+// neighbour, no hand in the character's own head, headwear or body, nothing cut off by
+// the stage's edge. Not listed = never played.
+//   celebrate  out everywhere: the raised fist leaves the top of the stage and is cut off.
+//   pose_shrug out everywhere: the open hands reach a neighbour's sleeve, and it lifts a heel.
+//   pose_dance out everywhere: knees bend ~38 deg and a foot leaves the floor (the owner's
+//              "leg in the air"); celebrate also bends a knee ~32 deg.
+//   phone (0.62 m apart): every emote but the left character's wave reaches a neighbour,
+//   so the middle and right characters only idle there.
+export const HERO_EMOTES = {
+  phone: {
+    neo_tokyo_racer: ['wave'],
+    cyber_streamer: [],
+    chrome_starboy: [],
+  },
+  wide: {
+    akiba_ronin: ['wave', 'pose_cool'],
+    neo_tokyo_racer: ['wave', 'pose_cool'],
+    cyber_streamer: ['wave', 'pose_cool'],
+    chrome_starboy: ['wave', 'pose_cool'],
+    midnight_sorcerer: ['wave', 'pose_cool'],
+  },
+};

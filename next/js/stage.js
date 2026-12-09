@@ -8,7 +8,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export async function mountLineup(container, cast, {
   spacing = 1.15, depth = 0.55, cameraZ = 9.2, cameraY = 1.08, lookY = 0.98, fov = 26,
-  emoteEvery = [5.5, 9], firstEmote = 'wave', onReady, pad = 1.2, parallax = 0.45,
+  emoteEvery = [5.5, 9], firstEmote = 'wave', onReady, pad = 1.2, parallax = 0.45, emotes: slotEmotes,
 } = {}) {
   if (!THREE?.WebGLRenderer) return null;
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'});
@@ -36,6 +36,9 @@ export async function mountLineup(container, cast, {
   const actors = new Array(n).fill(null);
   const timers = cast.map((_, i) => 1.2 + i * 1.3 + Math.random() * 2);
   const emotes = ['wave', 'celebrate', 'pose_cool', 'pose_dance', 'pose_shrug'];
+  // Per-slot emote lists (see HERO_EMOTES in cast.js): only moves checked clean for that
+  // character in that line-up. An empty list = this character only idles.
+  const emotesOf = (i) => (Array.isArray(slotEmotes?.[i]) ? slotEmotes[i] : emotes);
 
   // Place every slot before loading so the line-up never reflows.
   const slots = cast.map((_, i) => {
@@ -56,7 +59,7 @@ export async function mountLineup(container, cast, {
     actor.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     scene.add(actor.group);
     actors[i] = actor;
-    if (i === Math.floor(n / 2) && firstEmote && !reduceMotion) {
+    if (i === Math.floor(n / 2) && firstEmote && emotesOf(i).includes(firstEmote) && !reduceMotion) {
       setTimeout(() => actor.setAction(firstEmote, {fadeSec: 0.3}), 650);
       timers[i] = 4.5;
     }
@@ -106,7 +109,8 @@ export async function mountLineup(container, cast, {
       if (!reduceMotion) {
         timers[i] -= dt;
         if (timers[i] <= 0) {
-          a.setAction(emotes[(Math.random() * emotes.length) | 0], {fadeSec: 0.35});
+          const list = emotesOf(i);
+          if (list.length) a.setAction(list[(Math.random() * list.length) | 0], {fadeSec: 0.35});
           timers[i] = emoteEvery[0] + Math.random() * (emoteEvery[1] - emoteEvery[0]);
         }
       }

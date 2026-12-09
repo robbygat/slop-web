@@ -1,7 +1,8 @@
-// slop.game, direction A. The hero is the brand: the word in the S's print fills with the cast
-// in front. Below it the page is a gallery where the video is the design: World clips, game
-// clips, then the Cold Blood trailer whole and edge to edge.
-import {CAST} from './cast.js';
+// slop.game, the homepage of AI Slop Inc. The hero is the brand: the word in the S's print fills
+// with the cast in front. Below it the page is a gallery where the footage is the design: the
+// Cold Blood trailer as a film poster that moves, then Slop Worlds, then games from the feed,
+// then the company card.
+import {CAST, HERO_EMOTES} from './cast.js';
 import {WORLDS} from './worlds.js';
 import {fetchFeed, gameUrl} from './api.js';
 import {openWorld, wirePlayer} from './player.js';
@@ -14,6 +15,11 @@ const isPhone = () => phoneMQ.matches;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const APP_STORE = 'https://apps.apple.com/app/id6783292057';
 const PLAY_STORE = 'https://play.google.com/store/apps/details?id=game.slop.api';
+// Cold Blood's page on Steam. Until the owner supplies the game's own address the button goes to
+// Steam's front page, as he asked ("a placeholder address until he supplies the real one").
+// Paste the game's own address, like 'https://store.steampowered.com/app/1234567/Cold_Blood/',
+// and the button links there, tagged so Steam can count the wishlists this page sent.
+const COLD_BLOOD_STEAM_URL = '';
 
 /** Run `on`/`off` as `el` enters and leaves the viewport (with a margin). */
 function whenVisible(el, on, off, rootMargin = '0px') {
@@ -21,12 +27,6 @@ function whenVisible(el, on, off, rootMargin = '0px') {
   io.observe(el);
   return io;
 }
-
-/* ---------- Reveal on scroll ---------- */
-const revealer = new IntersectionObserver((entries) => {
-  for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); revealer.unobserve(e.target); }
-}, {rootMargin: '0px 0px -8% 0px'});
-$$('.reveal').forEach((el) => revealer.observe(el));
 
 /* ---------- Nav ---------- */
 const nav = $('#nav');
@@ -95,9 +95,10 @@ async function startHero() {
   const el = $('#hero-stage');
   const phone = isPhone();
   const cast = phone ? [CAST[1], CAST[0], CAST[3]] : [CAST[4], CAST[1], CAST[0], CAST[3], CAST[2]];
+  const emotes = cast.map((c) => HERO_EMOTES[phone ? 'phone' : 'wide'][c.id] || []);
   await mountLineup(el, cast, phone
-    ? {spacing: 0.62, depth: 0.3, fov: 24, cameraZ: 5, cameraY: 0.95, lookY: 0.9, pad: 0.5, parallax: 0.2}
-    : {spacing: 0.9, depth: 0.35, fov: 22, cameraZ: 5.5, cameraY: 0.98, lookY: 0.92, pad: 0.6});
+    ? {spacing: 0.62, depth: 0.3, fov: 24, cameraZ: 5, cameraY: 0.95, lookY: 0.9, pad: 0.5, parallax: 0.2, emotes}
+    : {spacing: 0.9, depth: 0.35, fov: 22, cameraZ: 5.5, cameraY: 0.98, lookY: 0.92, pad: 0.6, emotes});
 }
 
 /* ---------- Rows of clips: drag with a mouse, swipe with a finger ---------- */
@@ -195,17 +196,22 @@ async function startFeed() {
   driveBelt();
 }
 
-/* ---------- Worlds: nine large clips; a tap plays the World right here ---------- */
-const ORDER = ['sky_parkour_3d', 'slop_kart_3d', 'brawl_plaza_3d', 'crown_tag_3d', 'hex_drop_3d',
-  'skyline_skate_3d', 'zombie_outbreak_3d', 'disaster_island_3d', 'glass_bridge_3d'];
-const worlds = ORDER.map((id) => WORLDS.find((w) => w.id === id)).filter(Boolean);
+/* ---------- Worlds: nine large pictures; a tap plays the World right here ---------- */
+// Order, still and clip for each World come from js/worlds.js, the one manifest.
+function stillImage(src) {
+  const img = document.createElement('img');
+  img.alt = ''; img.width = 720; img.height = 1280;
+  img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+  img.src = src;
+  return img;
+}
 function startWorlds() {
   const list = $('#world-list');
   // The list ships as links to each World's own page (written by next/seo/build.mjs), so
-  // crawlers can follow them. Here each link becomes a clip; a plain click plays it in place.
+  // crawlers can follow them. Here each link becomes a picture; a plain click plays it in place.
   const links = new Map($$('a[data-id]', list).map((a) => [a.dataset.id, a]));
   if (!links.size) list.textContent = '';
-  for (const w of worlds) {
+  for (const w of WORLDS) {
     let a = links.get(w.id);
     if (!a) {
       const li = document.createElement('li');
@@ -221,7 +227,8 @@ function startWorlds() {
     const name = document.createElement('span');
     name.className = 'tile-name';
     name.textContent = w.name;
-    a.replaceChildren(lazyVideo(`/media/${w.id}.mp4`, `/media/${w.id}.jpg`), name);
+    // A World with no clip shows its still alone.
+    a.replaceChildren(w.clip ? lazyVideo(w.clip, w.still) : stillImage(w.still), name);
     a.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let "open in a new tab" through
       e.preventDefault();
@@ -255,42 +262,73 @@ function startMake() {
   });
 }
 
-/* ---------- The film: the Cold Blood trailer, whole. Silent until asked; sound and full screen are one tap. ---------- */
+/* ---------- Cold Blood: a film poster that moves ----------
+   No controls. The trailer plays silent and looping while it is on screen and rests when it is
+   not. Until it is moving, a still of its own frame at data-still-at covers it, and the first
+   play starts from that same frame, so the change from picture to film cannot be seen. */
 function startFilm() {
   const frame = $('#film');
   const v = $('#film-video');
-  const sound = $('#film-sound');
-  const full = $('#film-full');
-  const bar = $('#film-bar i');
-  const pick = () => (innerWidth * Math.min(2, devicePixelRatio || 1) > 1400 ? v.dataset.srcHd : v.dataset.srcSd);
+  const steam = $('#steam-link');
+  if (COLD_BLOOD_STEAM_URL.startsWith('https://store.steampowered.com/app/')) {
+    const u = new URL(COLD_BLOOD_STEAM_URL);
+    u.searchParams.set('utm_source', 'slopgame'); // lets Steam count the wishlists this page sent
+    u.searchParams.set('utm_campaign', 'homepage');
+    steam.href = u.href;
+  }
+  if (reduceMotion) return; // the still stays; nothing moves
+
+  const net = navigator.connection;
+  const light = !!net && (net.saveData || ['slow-2g', '2g'].includes(net.effectiveType));
+  const pick = () => (!light && innerWidth * Math.min(2, devicePixelRatio || 1) > 1400 ? v.dataset.srcHd : v.dataset.srcSd);
+  const stillAt = Number(v.dataset.stillAt) || 0;
   let inView = false, userPaused = false;
-  const play = () => { if (!v.getAttribute('src')) v.src = pick(); v.play().catch(() => {}); };
+  const load = () => {
+    if (v.getAttribute('src')) return;
+    v.preload = 'auto';
+    v.src = pick();
+    // First play only: begin on the frame the still shows.
+    v.addEventListener('loadedmetadata', () => { if (stillAt < v.duration) v.currentTime = stillAt; }, {once: true});
+  };
+  const play = () => { load(); v.play().catch(() => {}); };
+  // Once the film's clock is moving, the still is dropped.
+  const running = () => {
+    if (v.paused || v.seeking || v.currentTime <= stillAt) return;
+    frame.classList.add('is-playing');
+    v.removeEventListener('timeupdate', running);
+  };
+  v.addEventListener('timeupdate', running);
+  // Nothing is fetched while the visitor is still on the hero: the file starts to arrive with
+  // the first scroll, about a screen before the film is in view.
+  const arm = () => whenVisible(frame, load, null, '0px 0px 100% 0px');
+  if (scrollY > 0) arm(); else addEventListener('scroll', arm, {passive: true, once: true});
   new IntersectionObserver(([e]) => {
     inView = e.isIntersecting;
-    if (inView) { if (!userPaused) play(); }
-    else { v.pause(); if (!v.muted) setSound(false); } // never keep talking off screen
-  }, {threshold: 0.45}).observe(frame);
-  function setSound(on) {
-    v.muted = !on;
-    sound.setAttribute('aria-pressed', String(on));
-    if (on) { userPaused = false; play(); }
-  }
-  sound.addEventListener('click', () => setSound(v.muted));
-  // A click on the picture pauses and resumes it.
-  frame.addEventListener('click', () => {
+    if (inView && !userPaused && !document.hidden) play(); else v.pause();
+  }, {threshold: 0.3}).observe(frame);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) v.pause(); else if (inView && !userPaused) play();
+  });
+  // There is nothing to press. A tap or click on the picture, or Space or Enter while it has the
+  // keyboard's focus, still pauses and resumes it (and starts it where a browser refused to).
+  const toggle = () => {
     if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); }
+  };
+  frame.tabIndex = 0;
+  frame.setAttribute('role', 'button');
+  frame.setAttribute('aria-label', 'The Cold Blood trailer, playing without sound. Press to pause or play.');
+  frame.addEventListener('click', toggle);
+  frame.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    toggle();
   });
-  full.addEventListener('click', () => {
-    setSound(true);
-    if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
-    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone
-  });
-  if (!v.requestFullscreen && !v.webkitEnterFullscreen) full.hidden = true;
-  v.addEventListener('timeupdate', () => { if (v.duration) bar.style.width = `${(v.currentTime / v.duration) * 100}%`; });
+  window.__film = {video: v};
+}
 
-  // The studio's other games: silent loops, loaded as they come into view.
+/* ---------- The studio's other games: silent loops, loaded as they come into view ---------- */
+function startLoops() {
   for (const m of $$('#more video')) { posterWatcher.observe(m); videoWatcher.observe(m); }
-  window.__film = {video: v, setSound};
 }
 
 /* ---------- Company: the S, cycling its fills ---------- */
@@ -315,6 +353,7 @@ paintHeroFills();
 startWorlds();
 startMake();
 startFilm();
+startLoops();
 startCompany();
 startFeed();
 startHero().catch(() => {});

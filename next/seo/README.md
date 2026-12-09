@@ -51,9 +51,9 @@ It is built for that (the current site already rebuilds every 5 minutes in `.git
 ## What gets a page
 
 - **Every World** in `next/js/worlds.js` (nine today), in the homepage's order. A World's page is its
-  catalog entry (`sky_parkour_3d` is catalog slug `sky-parkour-3d`) shown as a World: preview from
-  `/media/<id>.mp4`, and Play opens the World's own bundle in the player with a Slop character, exactly
-  like the homepage.
+  catalog entry (`sky_parkour_3d` is catalog slug `sky-parkour-3d`) shown as a World: its `still` and,
+  when it has one, its `clip` from that same list, and Play opens the World's own bundle in the player
+  with a Slop character, exactly like the homepage.
 - **Every public game**: rows with `status = published`, `media_delete_authorized = false`, no `draft_of`,
   a title, a cover on Slop's own storage and at least one platform. Today that is all 204 published rows
   (9 Worlds + 195 games). Anything hidden or removed stops being returned by the API and its page is

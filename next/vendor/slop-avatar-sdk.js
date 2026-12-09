@@ -2363,6 +2363,151 @@ function relaxActorHandFingers(THREE, b, side, amt, tmpQ, tmpE) {
   if (lit2) addLocalEuler(THREE, lit2, 0, 0, s * 12.0 * amt * DEG, tmpQ, tmpE);
 }
 
+// ---------------------------------------------------------------------------
+// Hands (ported from the app SDK's applyActorHandsAndArms finger layer, 2026-12-09).
+// The baked idle clip bends every finger (25-60 deg) and leaves the thumb pointing
+// forward; adding relaxActorHandFingers curl on top of it read as a claw. Instead, each
+// finger is set ABSOLUTELY from the bind pose from one table per state, and the thumb
+// bends on axes measured from the bind pose so both hands bend the same way.
+// Runs last in update(), after every body layer.
+// ---------------------------------------------------------------------------
+
+// Per finger [knuckle, middle, tip, splay] (deg, + splay = toward the thumb side);
+// thumb [add toward the index, flex across the palm, roll of the pad toward the fingers,
+// joint 2 bend, joint 3 bend]. Values are the app SDK's HAND_POSES.
+const HAND_POSES = Object.freeze({
+  relaxed: { index: [17, 27, 15, 1], middle: [21, 33, 18, 0], ring: [25, 37, 20, -1.5], little: [29, 41, 22, -3], thumb: [32, 12, 30, 14, 16] },
+  loose: { index: [22, 33, 18, 0.5], middle: [27, 39, 21, 0], ring: [31, 42, 23, -1], little: [35, 45, 25, -2], thumb: [42, 6, 36, 18, 22] },
+  firm: { index: [54, 72, 38, 0], middle: [60, 78, 40, 0], ring: [64, 80, 42, -0.5], little: [68, 82, 44, -1.5], thumb: [58, 18, 88, 48, 55] },
+  open: { index: [4, 6, 3, 3], middle: [4, 6, 3, 0.5], ring: [5, 7, 4, -2.5], little: [6, 8, 4, -5.5], thumb: [18, 4, 20, 8, 8] },
+  fist: { index: [72, 92, 50, 0], middle: [76, 94, 52, 0], ring: [79, 95, 54, -0.5], little: [83, 96, 55, -1], thumb: [55, 22, 90, 52, 60] },
+  grip: { index: [55, 70, 38, 0], middle: [60, 74, 40, 0], ring: [64, 76, 42, -0.5], little: [68, 78, 43, -1], thumb: [55, 22, 90, 52, 58] }
+});
+const HAND_POSE_FINGERS = Object.freeze(['index', 'middle', 'ring', 'little']);
+// Emote clips: which hand takes a pose (null = the clip keeps its own fingers).
+const HAND_CLIP_POSES = Object.freeze({
+  wave: { l: 'relaxed', r: 'open' },
+  pose_cool: { l: 'relaxed', r: null },
+  pose_shrug: { l: 'open', r: 'open' }
+});
+const HAND_STATE_POSES = Object.freeze({ seated_kart: 'fist', climb: 'grip', fly_jetpack: 'firm', seated_chair: 'relaxed' });
+
+function handPoseVec(name) {
+  const cache = handPoseVec.cache || (handPoseVec.cache = Object.create(null));
+  if (cache[name]) return cache[name];
+  const p = HAND_POSES[name] || HAND_POSES.relaxed;
+  const v = new Float32Array(21);
+  let k = 0;
+  for (const f of HAND_POSE_FINGERS) for (let j = 0; j < 4; j++) v[k++] = +p[f][j] || 0;
+  for (let j = 0; j < 5; j++) v[k++] = +p.thumb[j] || 0;
+  cache[name] = v;
+  return v;
+}
+
+// Thumb axes in thumb1's local frame, from the bind pose.
+function measureHandGeo(THREE, b) {
+  const geo = {};
+  for (const side of ['l', 'r']) {
+    const p = 'jbip' + side;
+    const t1 = b[p + 'thumb1'], t2 = b[p + 'thumb2'], i1 = b[p + 'index1'], m1 = b[p + 'middle1'], l1 = b[p + 'little1'];
+    if (!b[p + 'hand'] || !t1 || !t2 || !b[p + 'thumb3'] || !i1 || !m1 || !l1) return null;
+    const r1 = (t1.userData && t1.userData.restQuat) || t1.quaternion;
+    const d = t2.position.clone().applyQuaternion(r1).normalize();
+    const f = m1.position.clone().normalize();
+    const s = i1.position.clone().sub(l1.position).normalize();
+    const n = new THREE.Vector3().crossVectors(f, s).multiplyScalar(side === 'l' ? 1 : -1).normalize();
+    const inv1 = r1.clone().invert();
+    const dL = d.clone().applyQuaternion(inv1);
+    const nL = n.clone().applyQuaternion(inv1);
+    const fL = f.clone().applyQuaternion(inv1);
+    geo[side] = {
+      add: new THREE.Vector3().crossVectors(dL, fL).normalize(),
+      flex: new THREE.Vector3().crossVectors(dL, nL).normalize(),
+      roll: dL.clone().multiplyScalar(new THREE.Vector3().crossVectors(dL, nL).dot(fL) >= 0 ? 1 : -1)
+    };
+  }
+  return geo;
+}
+
+function setHandPoseVec(state, side, vec, w) {
+  const b = state.bonesByName;
+  const HS = state.handPose;
+  const sgn = side === 'l' ? -1 : 1;
+  const DEG = Math.PI / 180;
+  const p = 'jbip' + side;
+  const q = HS.q1, e = HS.e1;
+  let k = 0;
+  for (const f of HAND_POSE_FINGERS) {
+    const splay = vec[k + 3];
+    for (let j = 1; j <= 3; j++) {
+      const bone = b[p + f + j];
+      if (!bone || !bone.userData || !bone.userData.restQuat) continue;
+      e.set(0, j === 1 ? sgn * splay * DEG : 0, sgn * vec[k + j - 1] * DEG, 'YZX');
+      q.setFromEuler(e).premultiply(bone.userData.restQuat);
+      bone.quaternion.slerp(q, w);
+    }
+    k += 4;
+  }
+  const g = HS.geo && HS.geo[side];
+  if (!g) return;
+  const t1 = b[p + 'thumb1'], t2 = b[p + 'thumb2'], t3 = b[p + 'thumb3'];
+  if (t1 && t1.userData && t1.userData.restQuat) {
+    q.setFromAxisAngle(g.add, vec[16] * DEG);
+    q.multiply(HS.q2.setFromAxisAngle(g.flex, vec[17] * DEG));
+    q.multiply(HS.q2.setFromAxisAngle(g.roll, vec[18] * DEG));
+    q.premultiply(t1.userData.restQuat);
+    t1.quaternion.slerp(q, w);
+  }
+  if (t2 && t2.userData && t2.userData.restQuat) {
+    q.setFromAxisAngle(g.flex, vec[19] * DEG).premultiply(t2.userData.restQuat);
+    t2.quaternion.slerp(q, w);
+  }
+  if (t3 && t3.userData && t3.userData.restQuat) {
+    q.setFromAxisAngle(g.flex, vec[20] * DEG).premultiply(t3.userData.restQuat);
+    t3.quaternion.slerp(q, w);
+  }
+}
+
+// Which pose each hand wants now (null = the clip drives the fingers).
+function handPoseTarget(state, side) {
+  const pose = state.activePose || 'stand';
+  if (pose !== 'stand' && pose !== 'crouch' && (state.poseWeight || 0) > 0.5 && HAND_STATE_POSES[pose]) return HAND_STATE_POSES[pose];
+  const act = state.activeAction;
+  if (act === 'idle') return 'relaxed';
+  if (act === 'walk') return 'loose';
+  if (act === 'run' || act === 'sprint') return 'firm';
+  if (act === 'jump' || act === 'fall' || act === 'land') return 'loose';
+  const clip = HAND_CLIP_POSES[act];
+  return clip ? clip[side] : null;
+}
+
+function applyActorHandPoses(THREE, state, dt) {
+  const b = state.bonesByName;
+  if (!b || !b.jbiprindex1 || !b.jbiplindex1) return;
+  let HS = state.handPose;
+  if (!HS || HS.bones !== b) {
+    HS = state.handPose = {
+      bones: b,
+      geo: measureHandGeo(THREE, b),
+      cur: { l: Float32Array.from(handPoseVec('relaxed')), r: Float32Array.from(handPoseVec('relaxed')) },
+      w: { l: 1, r: 1 },
+      q1: new THREE.Quaternion(), q2: new THREE.Quaternion(), e1: new THREE.Euler()
+    };
+  }
+  // ease 90 ms between poses and in/out of clip-driven fingers
+  const a = dt > 0 ? 1 - Math.exp(-dt / 0.09) : 1;
+  for (const side of ['l', 'r']) {
+    const name = handPoseTarget(state, side);
+    HS.w[side] += ((name ? 1 : 0) - HS.w[side]) * a;
+    if (name) {
+      const tv = handPoseVec(name);
+      const cv = HS.cur[side];
+      for (let i = 0; i < cv.length; i++) cv[i] += (tv[i] - cv[i]) * a;
+    }
+    if (HS.w[side] > 0.002) setHandPoseVec(state, side, HS.cur[side], Math.min(1, HS.w[side]));
+  }
+}
+
 /**
  * Post-mixer Fortnite / Genshin / Zepeto-grade contrapposto standing life
  * engine — synced 1:1 with iOS `avatar_3d_stage.html` `applyActorNaturalIdleAndLife`!
@@ -2411,18 +2556,19 @@ function applyActorNaturalIdleAndLife(THREE, state, clock, dt) {
       const swayP = Math.sin(clock * (Math.PI * 2.0 / 5.9));
       if (state.activeAction === 'pose_cool') {
         premultiplyEuler(THREE, b.jbiplshoulder, 0, 0, (-2.8 + breathP * 1.8) * DEG, tmpQ, tmpE);
-        premultiplyEuler(THREE, b.jbiplupperarm, (-5.5 + swayP * 1.4) * DEG, -8.0 * DEG, (-32.0 * narrowKeep - swayP * 1.6 * narrowKeep) * DEG, tmpQ, tmpE);
-        addLocalEuler(THREE, b.jbipllowerarm, 0, (-24.0 - breathP * 1.8) * DEG, -4.0 * DEG, tmpQ, tmpE);
+        // Off-hand beside the thigh (was -32 / -24, which sank the hand into the hip).
+        premultiplyEuler(THREE, b.jbiplupperarm, (-5.5 + swayP * 1.4) * DEG, -8.0 * DEG, (-23.0 * narrowKeep - swayP * 1.6 * narrowKeep) * DEG, tmpQ, tmpE);
+        addLocalEuler(THREE, b.jbipllowerarm, 0, (-18.0 - breathP * 1.8) * DEG, -4.0 * DEG, tmpQ, tmpE);
         addLocalEuler(THREE, b.jbiplhand, -2.0 * DEG, 0, -6.5 * DEG, tmpQ, tmpE);
-        relaxActorHandFingers(THREE, b, 'l', 0.90, tmpQ, tmpE);
         premultiplyEuler(THREE, b.jbipcchest, -breathP * 1.6 * DEG, swayP * 1.4 * DEG, -swayP * 1.0 * DEG, tmpQ, tmpE);
         premultiplyEuler(THREE, b.jbipchead, -breathP * 0.8 * DEG, -swayP * 1.6 * DEG, swayP * 1.2 * DEG, tmpQ, tmpE);
       } else {
         premultiplyEuler(THREE, b.jbiplshoulder, 0, 0, (-2.0 + breathP * 1.6) * DEG, tmpQ, tmpE);
-        premultiplyEuler(THREE, b.jbiplupperarm, -4.0 * DEG, 3.0 * DEG, -12.5 * narrowKeep * DEG, tmpQ, tmpE);
-        addLocalEuler(THREE, b.jbipllowerarm, 0, -14.0 * DEG, 0, tmpQ, tmpE);
+        // Off-hand hangs beside the thigh (was -12.5 deg across the body + 14 deg elbow,
+        // which parked the hand on the front of the trousers).
+        premultiplyEuler(THREE, b.jbiplupperarm, -4.0 * DEG, 3.0 * DEG, -3.0 * narrowKeep * DEG, tmpQ, tmpE);
+        addLocalEuler(THREE, b.jbipllowerarm, 0, -8.0 * DEG, 0, tmpQ, tmpE);
         addLocalEuler(THREE, b.jbiplhand, -2.0 * DEG, 0, -5.5 * DEG, tmpQ, tmpE);
-        relaxActorHandFingers(THREE, b, 'l', 0.85, tmpQ, tmpE);
         premultiplyEuler(THREE, b.jbipcchest, -breathP * 1.4 * DEG, 0, 0, tmpQ, tmpE);
       }
     }
@@ -2502,8 +2648,6 @@ function applyActorNaturalIdleAndLife(THREE, state, clock, dt) {
     addLocalEuler(THREE, b.jbiprlowerarm, -2.0 * k * DEG, rElbowAdd * DEG, 0, tmpQ, tmpE);
     addLocalEuler(THREE, b.jbiplhand, 2.5 * k * DEG, -3.5 * k * DEG, -4.5 * k * DEG, tmpQ, tmpE);
     addLocalEuler(THREE, b.jbiprhand, 2.5 * k * DEG, 3.5 * k * DEG, 4.5 * k * DEG, tmpQ, tmpE);
-    relaxActorHandFingers(THREE, b, 'l', 1.04 * k, tmpQ, tmpE);
-    relaxActorHandFingers(THREE, b, 'r', 1.04 * k, tmpQ, tmpE);
 
     // Warm gaze-locked Neck & curious micro-life Head + V9.3 `fierce` / `zen` pitch bias!
     const headYaw = (Math.sin(t * (Math.PI * 2.0 / 7.93)) * 0.65 + Math.sin(t * (Math.PI * 2.0 / 13.13) + 0.9) * 0.35) * 4.8 * k;
@@ -4452,6 +4596,8 @@ export async function createSlopAvatarActor(THREE, avatarConfig, opts = {}) {
     applyActorProceduralLocomotion(THREE, state, dt);
     applyActorFullBodyPoseLayer(THREE, state, dt);
     applyActorUpperBodyLayer(THREE, state, dt);
+    // Hands last: absolute finger pose per state (see applyActorHandPoses).
+    applyActorHandPoses(THREE, state, dt);
     updateExpressionsAndBlink(dt);
   }
 

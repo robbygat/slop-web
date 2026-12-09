@@ -76,3 +76,6 @@
 @media (min-width: 821px) and (max-width: 1100px) {
   .gp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* The footer keeps to this page's 1400px column (on the homepage it runs the full width). */
+.foot { width: min(100% - 2 * var(--pad), 1400px - 2 * var(--pad)); margin-inline: auto; }

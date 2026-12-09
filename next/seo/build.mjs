@@ -32,9 +32,6 @@ const MANIFEST = join(NEXT, 'seo/.manifest.json');
 const DRY = process.argv.includes('--dry-run');
 const SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/;
 const PUBLIC_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-// The homepage's World order (js/main.js ORDER).
-const WORLD_ORDER = ['sky_parkour_3d', 'slop_kart_3d', 'brawl_plaza_3d', 'crown_tag_3d', 'hex_drop_3d',
-  'skyline_skate_3d', 'zombie_outbreak_3d', 'disaster_island_3d', 'glass_bridge_3d'];
 const GENRES = new Set(['action', 'runner', 'racing', 'puzzle', 'sports', 'arcade']);
 
 const fail = (msg) => { throw new Error(`seo build stopped: ${msg}. Nothing was written.`); };
@@ -133,9 +130,11 @@ function makeItems(games, ownDirs) {
   const bySlug = new Map(games.map((g) => [g.slug, g]));
   const items = [];
   const worldSlugs = new Set();
-  for (const id of WORLD_ORDER) {
-    const w = WORLDS.find((x) => x.id === id);
-    if (!w) continue;
+  // Worlds come from js/worlds.js, the homepage's own list: its order, and each World's still
+  // and clip. A World without a clip gets a page that shows its still.
+  for (const w of WORLDS) {
+    const id = w.id;
+    if (!w.still) fail(`World ${id} has no still in next/js/worlds.js`);
     const slug = id.replace(/_/g, '-');
     const g = bySlug.get(slug);
     worldSlugs.add(slug);
@@ -143,7 +142,7 @@ function makeItems(games, ownDirs) {
       kind: 'world', id, slug, name: clean(g?.name) || w.name,
       description: clean(g?.description) || w.desc,
       route: routeFor(g?.public_name || slug),
-      cover: `/media/${id}.jpg`, coverAbs: `${ORIGIN}/media/${id}.jpg`, video: `/media/${id}.mp4`,
+      cover: w.still, coverAbs: `${ORIGIN}${w.still}`, video: w.clip || null,
       genre: '3D World', created: g?.created_at, updated: g?.updated_at || g?.created_at,
       creator: g?.profiles?.username || null, platforms: {mobile: true, desktop: true}, multiplayer: false,
       popularity: 0,
@@ -289,7 +288,7 @@ ${MARK}
   <link rel="canonical" href="${esc(it.url)}">
   <meta name="theme-color" content="#05080f">
   <meta name="color-scheme" content="dark">
-  <meta property="og:site_name" content="Slop">
+  <meta property="og:site_name" content="AI Slop Inc.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="${esc(it.url)}">
@@ -318,13 +317,11 @@ ${coverHost ? `  <link rel="preconnect" href="${esc(coverHost)}">\n` : ''}  <lin
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="nav is-solid">
-    <a class="nav-logo" href="/" aria-label="Slop home">
+    <a class="nav-logo" href="/" aria-label="AI Slop Inc. home">
       <svg viewBox="0 0 1254 1254" aria-hidden="true"><use href="#slop-s"/></svg>
-      <span>Slop</span>
     </a>
     <nav class="nav-right" aria-label="Main">
-      <a class="nav-link" href="${ORIGIN}/play">Play</a>
-      <a class="btn btn-small" href="#get">Get Slop</a>
+      <a class="nav-link" href="/#company">Work with us</a>
     </nav>
   </header>
 
