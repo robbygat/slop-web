@@ -96,7 +96,7 @@ section p { color: var(--soft); font-size: clamp(17px, 1.45vw, 21px); line-heigh
 }
 section .sec-head p.eyebrow { font-size: 13px; color: var(--blue); }
 .sec-head h2 { font-size: var(--h2); font-weight: 760; letter-spacing: -0.042em; line-height: 0.98; }
-.sec-head p:not(.eyebrow) { margin-top: 16px; max-width: 46ch; font-size: var(--lede); line-height: 1.45; text-wrap: pretty; }
+.sec-head p:not(.eyebrow) { margin-top: 16px; max-width: 56ch; font-size: var(--lede); line-height: 1.45; text-wrap: pretty; }
 
 /* ---------- Buttons: rounded rectangles, never pills ---------- */
 .btn {
