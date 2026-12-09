@@ -172,19 +172,41 @@ section p { color: var(--soft); font-size: clamp(17px, 1.45vw, 21px); line-heigh
   100% { opacity: 1; }
 }
 .hero-stage {
-  position: absolute; left: 0; right: 0; top: 28%; bottom: 7%;
+  position: absolute; left: 0; right: 0; top: 21%; bottom: 7%;
   z-index: 1;
-  opacity: 0;
-  transition: opacity 0.9s var(--ease);
+  container-type: size;
+  /* Mirrors LINEUPS in js/main.js: the stage shape the cast exactly fills, and how far it may grow. */
+  --fit: 1.8107; --zoom-max: 1;
 }
-.hero-stage.is-ready { opacity: 1; }
-.hero-stage canvas { display: block; }
+/* The still of the cast. Same camera as the live scene, so it only ever needs scaling: as tall
+   as the stage (times --zoom-max) unless the stage is too narrow, then as wide as the stage. */
+.hero-still {
+  position: absolute; left: 50%; top: 50%;
+  height: min(calc(var(--zoom-max) * 100%), calc(100vw / var(--fit)));
+  height: min(calc(var(--zoom-max) * 100cqh), calc(100cqw / var(--fit)));
+  aspect-ratio: var(--fit);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* Its layers (the floor glow, one per character) are the same size and stacked exactly. */
+.hero-still picture, .hero-still img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
+.hero-still img { opacity: 0; transition: opacity 0.25s linear; }
+/* Each shown only once the whole picture has arrived, so a slow connection never paints half a character. */
+.hero-still img[data-in] { opacity: 1; }
+/* The live cast fades in over the still (the same picture), and each character's layer steps
+   aside once that character is live. The glow layer goes last, with the whole still. */
+.hero-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.2s linear; }
+.hero-stage.is-live canvas { opacity: 1; }
+.hero-still .is-off { visibility: hidden; }
+.hero-stage.is-ready .hero-still { visibility: hidden; }
 .hero-foot {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
   display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
   padding: 0 var(--pad) max(36px, env(safe-area-inset-bottom));
 }
 .hero-line { font-size: clamp(18px, 1.5vw, 22px); font-weight: 600; letter-spacing: -0.01em; color: var(--ink); max-width: none; line-height: 1.35; }
+.hero-line a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: rgba(255, 255, 255, 0.35); transition: text-decoration-color 0.18s; }
+.hero-line a:hover, .hero-line a:focus-visible { text-decoration-color: currentColor; }
 .br-phone { display: none; }
 
 /* ---------- Gallery ----------
@@ -387,7 +409,7 @@ dialog[open] { animation: dlg-in 0.32s var(--ease); }
 
   .hero { min-height: 600px; }
   .hero-word { top: 25%; font-size: 47vw; letter-spacing: -0.06em; }
-  .hero-stage { top: 29%; bottom: 19%; }
+  .hero-stage { top: 23%; bottom: 19%; --fit: 0.8333; --zoom-max: 1; }
   .hero-foot { flex-direction: column; align-items: center; text-align: center; gap: 20px; padding-bottom: max(28px, env(safe-area-inset-bottom)); }
   .hero-line { font-size: 18px; }
   .br-phone { display: inline; }
@@ -443,6 +465,12 @@ dialog[open] { animation: dlg-in 0.32s var(--ease); }
 @media (min-width: 821px) and (max-width: 1100px) {
   .rail .tile { height: min(60svh, 560px); }
   .more { grid-template-columns: 1fr 1fr; }
+}
+
+/* The unfolded foldable and small tablets (600 to 1100 px) get their own line-up: all five
+   characters, closer together, in a taller stage (LINEUPS.fold in js/cast.js). */
+@media (min-width: 600px) and (max-width: 1100px) {
+  .hero-stage { top: 22%; bottom: 17%; --fit: 1.6807; --zoom-max: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

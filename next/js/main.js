@@ -2,7 +2,7 @@
 // with the cast in front. Below it the page is a gallery where the footage is the design: the
 // Cold Blood trailer as a film poster that moves, then Slop Worlds, then games from the feed,
 // then the company card.
-import {CAST, HERO_EMOTES} from './cast.js';
+import {CAST, HERO_EMOTES, LINEUPS, LINEUP_MEDIA} from './cast.js';
 import {WORLDS} from './worlds.js';
 import {fetchFeed, gameUrl} from './api.js';
 import {openWorld, wirePlayer} from './player.js';
@@ -81,24 +81,45 @@ function paintHeroFills() {
   whenVisible(word, () => word.classList.remove('is-paused'), () => word.classList.add('is-paused'));
 }
 
-function waitFor(test, timeout = 10000) {
+/** three.js is only for the hero's live cast, so it is fetched when that is wanted, not with the page. */
+function loadThree() {
+  if (window.THREE) return Promise.resolve();
   return new Promise((resolve, reject) => {
-    const t0 = performance.now();
-    const check = () => (test() ? resolve() : performance.now() - t0 > timeout ? reject(new Error('timeout')) : setTimeout(check, 50));
-    check();
+    const s = document.createElement('script');
+    s.src = '/vendor/three.min.js';
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('three.js did not load'));
+    document.head.append(s);
   });
 }
 
+/**
+ * The hero opens on a still of the cast. The live cast replaces it when it is fully ready,
+ * and never when the visitor asked for less motion or less data: then the still is the hero.
+ */
 async function startHero() {
-  await waitFor(() => window.THREE);
-  const {mountLineup} = await import('./stage.js');
   const el = $('#hero-stage');
-  const phone = isPhone();
-  const cast = phone ? [CAST[1], CAST[0], CAST[3]] : [CAST[4], CAST[1], CAST[0], CAST[3], CAST[2]];
-  const emotes = cast.map((c) => HERO_EMOTES[phone ? 'phone' : 'wide'][c.id] || []);
-  await mountLineup(el, cast, phone
-    ? {spacing: 0.62, depth: 0.3, fov: 24, cameraZ: 5, cameraY: 0.95, lookY: 0.9, pad: 0.5, parallax: 0.2, emotes}
-    : {spacing: 0.9, depth: 0.35, fov: 22, cameraZ: 5.5, cameraY: 0.98, lookY: 0.92, pad: 0.6, emotes});
+  // The same media queries pick the still in index.html, so the live cast is the one in the still.
+  const name = Object.keys(LINEUP_MEDIA).find((k) => matchMedia(LINEUP_MEDIA[k]).matches) || 'wide';
+  const lineup = LINEUPS[name];
+  const cast = lineup.cast.map((id) => CAST.find((c) => c.id === id));
+  const emotes = cast.map((c) => HERO_EMOTES[name][c.id] || []);
+  window.__hero = {lineup: name, cast: lineup.cast, live: false, ready: Promise.resolve(false)};
+  if (reduceMotion || navigator.connection?.saveData) return;
+  // The word and the still paint first; then three.js, the avatar kit and the stage arrive together.
+  if (document.hidden) {
+    await new Promise((r) => document.addEventListener('visibilitychange', function seen() {
+      if (!document.hidden) { document.removeEventListener('visibilitychange', seen); r(); }
+    }));
+  }
+  await new Promise((r) => {
+    const late = setTimeout(r, 500);
+    requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(late); r(); }));
+  });
+  await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, {timeout: 800}) : setTimeout(r, 200)));
+  const [, {mountLineup}] = await Promise.all([loadThree(), import('./stage.js'), import('/vendor/slop-avatar-sdk.js')]);
+  window.__hero = Object.assign(mountLineup(el, cast, {...lineup.stage, emotes}), {lineup: name});
 }
 
 /* ---------- Rows of clips: drag with a mouse, swipe with a finger ---------- */

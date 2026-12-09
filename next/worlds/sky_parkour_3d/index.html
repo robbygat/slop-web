@@ -6073,6 +6073,9 @@ const _defaultExport = SlopAvatarSDK;
       autoRotateToVelocity: false
     }));
     group.add(activeCtrl.group);
+    // slop.game: the stand-in is never drawn. It only carries position and state until the real
+    // character has loaded. A character is the real one, or it is not on screen at all.
+    activeCtrl.group.visible = false;
 
     let isFallback = true;
     let disposed = false;
@@ -6095,6 +6098,7 @@ const _defaultExport = SlopAvatarSDK;
           await new Promise((r) => setTimeout(r, startDelayMs));
         }
         if (disposed) return false;
+        for (let slopTry = 0; slopTry < 4; slopTry++) {
         try {
           const cfgToLoad = pendingConfig || avatarConfig;
           const realCtrl = await sdk.spawnPlayableSlopAvatar(THREE, null, cfgToLoad, {
@@ -6144,9 +6148,12 @@ const _defaultExport = SlopAvatarSDK;
           try { if (oldCtrl) oldCtrl.dispose(); } catch (_) {}
           return true;
         } catch (_) {
-          // Keep stylized fallback cleanly with zero errors when GLB pack is unavailable
-          return false;
+          // slop.game: try again. The stand-in stays hidden either way.
+          await new Promise((r) => setTimeout(r, 900 * (slopTry + 1)));
+          if (disposed) return false;
         }
+        }
+        return false;
       })();
     }
 

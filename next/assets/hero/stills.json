@@ -1,0 +1,112 @@
+{
+  "phone": {
+    "width": 800,
+    "height": 960,
+    "quality": 64,
+    "bytes": 119298,
+    "cast": [
+      "neo_tokyo_racer",
+      "cyber_streamer",
+      "chrome_starboy"
+    ],
+    "key": "f4ea6e7761f3b7217ca2",
+    "layers": {
+      "0": {
+        "src": "/assets/hero/cast-phone-0.webp",
+        "bytes": 43594
+      },
+      "1": {
+        "src": "/assets/hero/cast-phone-1.webp",
+        "bytes": 38798
+      },
+      "2": {
+        "src": "/assets/hero/cast-phone-2.webp",
+        "bytes": 34438
+      },
+      "glow": {
+        "src": "/assets/hero/cast-phone-glow.webp",
+        "bytes": 2468
+      }
+    }
+  },
+  "fold": {
+    "width": 1600,
+    "height": 952,
+    "quality": 64,
+    "bytes": 199494,
+    "cast": [
+      "midnight_sorcerer",
+      "sakura_runner",
+      "cyber_streamer",
+      "chrome_starboy",
+      "neo_tokyo_racer"
+    ],
+    "key": "b186ef965e9ffb726640",
+    "layers": {
+      "0": {
+        "src": "/assets/hero/cast-fold-0.webp",
+        "bytes": 44664
+      },
+      "1": {
+        "src": "/assets/hero/cast-fold-1.webp",
+        "bytes": 37554
+      },
+      "2": {
+        "src": "/assets/hero/cast-fold-2.webp",
+        "bytes": 37804
+      },
+      "3": {
+        "src": "/assets/hero/cast-fold-3.webp",
+        "bytes": 36668
+      },
+      "4": {
+        "src": "/assets/hero/cast-fold-4.webp",
+        "bytes": 38854
+      },
+      "glow": {
+        "src": "/assets/hero/cast-fold-glow.webp",
+        "bytes": 3950
+      }
+    }
+  },
+  "wide": {
+    "width": 2200,
+    "height": 1215,
+    "quality": 76,
+    "bytes": 289270,
+    "cast": [
+      "midnight_sorcerer",
+      "sakura_runner",
+      "cyber_streamer",
+      "chrome_starboy",
+      "neo_tokyo_racer"
+    ],
+    "key": "71a57c3fe9757c7977ed",
+    "layers": {
+      "0": {
+        "src": "/assets/hero/cast-wide-0.webp",
+        "bytes": 65964
+      },
+      "1": {
+        "src": "/assets/hero/cast-wide-1.webp",
+        "bytes": 54060
+      },
+      "2": {
+        "src": "/assets/hero/cast-wide-2.webp",
+        "bytes": 54350
+      },
+      "3": {
+        "src": "/assets/hero/cast-wide-3.webp",
+        "bytes": 52310
+      },
+      "4": {
+        "src": "/assets/hero/cast-wide-4.webp",
+        "bytes": 56004
+      },
+      "glow": {
+        "src": "/assets/hero/cast-wide-glow.webp",
+        "bytes": 6582
+      }
+    }
+  }
+}

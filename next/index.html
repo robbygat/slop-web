@@ -32,6 +32,13 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preload" href="/assets/fonts/GoogleSansFlex.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The hero's first live character is the middle one, the same in every line-up: start on its
+       model files while the page and the 3D code arrive (js/stage.js fetches the same URLs). -->
+  <link rel="preload" href="/assets/hero/glb/base_female_full.glb.gz" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="/assets/hero/glb/jacket_tech_zip_female.glb.gz" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="/assets/hero/glb/hair_f_twintails_crimson.glb.gz" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="/assets/hero/glb/gear_cat_headphones.glb.gz" as="fetch" crossorigin fetchpriority="low">
+  <link rel="preload" href="/assets/hero/glb/crown_diamond.glb.gz" as="fetch" crossorigin fetchpriority="low">
   <link rel="preconnect" href="https://api.slop.game" crossorigin>
   <link rel="stylesheet" href="/css/brand-s.css">
   <link rel="stylesheet" href="/css/site.css">
@@ -73,7 +80,6 @@
 
   <main id="main">
     <section class="hero" id="top">
-      <h1 class="visually-hidden">Slop: play games anyone can make, and walk into live 3D Worlds as your character</h1>
       <div class="hero-word" id="hero-word" aria-hidden="true">
         <span class="w" data-fill="solid">Slop</span>
         <span class="w" data-fill="dots">Slop</span>
@@ -81,9 +87,47 @@
         <span class="w" data-fill="pixel">Slop</span>
         <span class="w" data-fill="grid">Slop</span>
       </div>
-      <div class="hero-stage" id="hero-stage" aria-hidden="true"></div>
+      <div class="hero-stage" id="hero-stage" aria-hidden="true">
+        <!-- A still of the real cast, made from the live scene (tools/hero-still.mjs), in layers:
+             the floor glow, then one picture per character, the back ones first. The live cast
+             takes over one character at a time, middle (layer 0) first; if it never does, this
+             stays. Layers 3 and 4 are empty on a phone, whose line-up has three characters. -->
+        <div class="hero-still">
+          <picture data-layer="glow">
+            <source media="(max-width: 599px)" srcset="/assets/hero/cast-phone-glow.webp" width="200" height="240">
+            <source media="(min-width: 600px) and (max-width: 1100px)" srcset="/assets/hero/cast-fold-glow.webp" width="400" height="238">
+            <img src="/assets/hero/cast-wide-glow.webp" width="550" height="304" alt="" decoding="async" onload="this.dataset.in=1">
+          </picture>
+          <picture data-layer="4">
+            <source media="(max-width: 599px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1" height="1">
+            <source media="(min-width: 600px) and (max-width: 1100px)" srcset="/assets/hero/cast-fold-4.webp" width="1600" height="952">
+            <img src="/assets/hero/cast-wide-4.webp" width="2200" height="1215" alt="" decoding="async" onload="this.dataset.in=1">
+          </picture>
+          <picture data-layer="3">
+            <source media="(max-width: 599px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="1" height="1">
+            <source media="(min-width: 600px) and (max-width: 1100px)" srcset="/assets/hero/cast-fold-3.webp" width="1600" height="952">
+            <img src="/assets/hero/cast-wide-3.webp" width="2200" height="1215" alt="" decoding="async" onload="this.dataset.in=1">
+          </picture>
+          <picture data-layer="2">
+            <source media="(max-width: 599px)" srcset="/assets/hero/cast-phone-2.webp" width="800" height="960">
+            <source media="(min-width: 600px) and (max-width: 1100px)" srcset="/assets/hero/cast-fold-2.webp" width="1600" height="952">
+            <img src="/assets/hero/cast-wide-2.webp" width="2200" height="1215" alt="" decoding="async" onload="this.dataset.in=1">
+          </picture>
+          <picture data-layer="1">
+            <source media="(max-width: 599px)" srcset="/assets/hero/cast-phone-1.webp" width="800" height="960">
+            <source media="(min-width: 600px) and (max-width: 1100px)" srcset="/assets/hero/cast-fold-1.webp" width="1600" height="952">
+            <img src="/assets/hero/cast-wide-1.webp" width="2200" height="1215" alt="" decoding="async" onload="this.dataset.in=1">
+          </picture>
+          <picture data-layer="0">
+            <source media="(max-width: 599px)" srcset="/assets/hero/cast-phone-0.webp" width="800" height="960">
+            <source media="(min-width: 600px) and (max-width: 1100px)" srcset="/assets/hero/cast-fold-0.webp" width="1600" height="952">
+            <img src="/assets/hero/cast-wide-0.webp" width="2200" height="1215" alt="" decoding="async" fetchpriority="high" onload="this.dataset.in=1">
+          </picture>
+        </div>
+      </div>
       <div class="hero-foot">
-        <p class="hero-line">Your character. Live worlds. <br class="br-phone">Games anyone can make.</p>
+        <!-- The page's one sentence: the company and its three products, each a link to its section. -->
+        <h1 class="hero-line">AI&nbsp;Slop makes <a href="#feed">Slop</a>, <br class="br-phone"><a href="#worlds">Slop&nbsp;Worlds</a> and <a href="#studio">Cold&nbsp;Blood</a>.</h1>
         <div class="stores">
           <a class="btn btn-store" href="https://apps.apple.com/app/id6783292057" rel="noopener">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-apple"/></svg>
@@ -252,7 +296,6 @@
   </svg>
 
   <script type="module" src="/js/intro.js"></script>
-  <script src="/vendor/three.min.js" defer></script>
   <script type="module" src="/js/main.js"></script>
 </body>
 </html>

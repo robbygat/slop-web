@@ -1,0 +1,170 @@
+{
+  "clips": [
+    "idle",
+    "wave",
+    "pose_cool"
+  ],
+  "codec": "ff791311988d2eba696a",
+  "files": {
+    "/assets/avatars/glb/base_female_full.glb": {
+      "copy": "/assets/hero/glb/base_female_full.glb.gz",
+      "source": "17ae90823fa52427a916",
+      "shapes": [
+        "blink",
+        "happy",
+        "hype"
+      ],
+      "bytes": 293636
+    },
+    "/assets/avatars/glb/base_male_full.glb": {
+      "copy": "/assets/hero/glb/base_male_full.glb.gz",
+      "source": "ce95b93aca3dad6463c7",
+      "shapes": [
+        "blink",
+        "chill",
+        "cool",
+        "happy",
+        "smirk"
+      ],
+      "bytes": 317642
+    },
+    "/assets/avatars/glb/crown_diamond.glb": {
+      "copy": "/assets/hero/glb/crown_diamond.glb.gz",
+      "source": "25dfdced57d07b2e73a8",
+      "shapes": [
+        "blink",
+        "happy",
+        "smirk"
+      ],
+      "bytes": 22063
+    },
+    "/assets/avatars/glb/crown_gold.glb": {
+      "copy": "/assets/hero/glb/crown_gold.glb.gz",
+      "source": "b007095c1fc2e718ee5b",
+      "shapes": [
+        "blink",
+        "chill",
+        "cool",
+        "happy"
+      ],
+      "bytes": 22158
+    },
+    "/assets/avatars/glb/gear_bucket_hat.glb": {
+      "copy": "/assets/hero/glb/gear_bucket_hat.glb.gz",
+      "source": "72e66373a1fe7166bc0d",
+      "shapes": [
+        "blink",
+        "chill",
+        "happy"
+      ],
+      "bytes": 29131
+    },
+    "/assets/avatars/glb/gear_cat_headphones.glb": {
+      "copy": "/assets/hero/glb/gear_cat_headphones.glb.gz",
+      "source": "0aca642a05ffa1a99154",
+      "shapes": [
+        "blink",
+        "happy"
+      ],
+      "bytes": 30752
+    },
+    "/assets/avatars/glb/hair_f_ponytail_sakura.glb": {
+      "copy": "/assets/hero/glb/hair_f_ponytail_sakura.glb.gz",
+      "source": "7f3b0b01dd7726749c3b",
+      "shapes": [
+        "blink",
+        "happy",
+        "hype"
+      ],
+      "bytes": 81276
+    },
+    "/assets/avatars/glb/hair_f_twintails_crimson.glb": {
+      "copy": "/assets/hero/glb/hair_f_twintails_crimson.glb.gz",
+      "source": "13093138f3ddf86ebc54",
+      "shapes": [
+        "blink",
+        "happy"
+      ],
+      "bytes": 94357
+    },
+    "/assets/avatars/glb/hair_m_locs_gold.glb": {
+      "copy": "/assets/hero/glb/hair_m_locs_gold.glb.gz",
+      "source": "fa25aff2fe33eabe3a98",
+      "shapes": [
+        "blink",
+        "chill",
+        "happy"
+      ],
+      "bytes": 88587
+    },
+    "/assets/avatars/glb/hair_m_spiky_amber.glb": {
+      "copy": "/assets/hero/glb/hair_m_spiky_amber.glb.gz",
+      "source": "ec0c1798bdd50baee4fa",
+      "shapes": [
+        "blink",
+        "cool",
+        "happy"
+      ],
+      "bytes": 62897
+    },
+    "/assets/avatars/glb/hair_m_wolf_silver.glb": {
+      "copy": "/assets/hero/glb/hair_m_wolf_silver.glb.gz",
+      "source": "6e73993542e4b61ec020",
+      "shapes": [
+        "blink",
+        "happy",
+        "smirk"
+      ],
+      "bytes": 54376
+    },
+    "/assets/avatars/glb/jacket_chrome_puffer_male.glb": {
+      "copy": "/assets/hero/glb/jacket_chrome_puffer_male.glb.gz",
+      "source": "69ac0c3a67593e360d07",
+      "shapes": [
+        "blink",
+        "chill",
+        "happy"
+      ],
+      "bytes": 193883
+    },
+    "/assets/avatars/glb/jacket_moto_racer_male.glb": {
+      "copy": "/assets/hero/glb/jacket_moto_racer_male.glb.gz",
+      "source": "1f7a1f6f5f1bd44873fc",
+      "shapes": [
+        "blink",
+        "cool",
+        "happy"
+      ],
+      "bytes": 179311
+    },
+    "/assets/avatars/glb/jacket_sorcerer_coat_male.glb": {
+      "copy": "/assets/hero/glb/jacket_sorcerer_coat_male.glb.gz",
+      "source": "7240664034c5e2cf1d96",
+      "shapes": [
+        "blink",
+        "happy",
+        "smirk"
+      ],
+      "bytes": 157940
+    },
+    "/assets/avatars/glb/jacket_tech_zip_female.glb": {
+      "copy": "/assets/hero/glb/jacket_tech_zip_female.glb.gz",
+      "source": "ed48562698e7cc829d7b",
+      "shapes": [
+        "blink",
+        "happy"
+      ],
+      "bytes": 165545
+    },
+    "/assets/avatars/glb/jacket_varsity_bomber_female.glb": {
+      "copy": "/assets/hero/glb/jacket_varsity_bomber_female.glb.gz",
+      "source": "701178ad914239722ce8",
+      "shapes": [
+        "blink",
+        "happy",
+        "hype"
+      ],
+      "bytes": 145953
+    }
+  }
+}

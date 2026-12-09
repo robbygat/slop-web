@@ -4627,6 +4627,13 @@ export async function createSlopAvatarActor(THREE, avatarConfig, opts = {}) {
     root,
     group: root,
     get config() { return { ...state.config }; },
+    /** No blink for the next `sec` seconds (from the actor's own clock), and none in progress. */
+    holdBlink(sec = 0) {
+      state.isBlinking = false;
+      state.blinkWeight = 0.0;
+      state.blinkFollowUp = false;
+      state.nextBlinkAt = state.clock + Math.max(0, sec);
+    },
     get slots() { return { ...state.slots }; },
     get bones() { return state.bonesByName; },
     get headAnchor() { return state.headAnchor; },
