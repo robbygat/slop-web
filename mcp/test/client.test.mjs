@@ -165,6 +165,7 @@ test("official SDK performs real STDIO handshake, lists tools, and returns hones
       "slop_pair",
       "slop_connection_status",
       "slop_game_types",
+      "slop_avatar_sdk",
       "slop_game_template",
       "slop_send_draft",
       "slop_check_bundle",
