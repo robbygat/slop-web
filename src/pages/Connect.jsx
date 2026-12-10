@@ -4,6 +4,7 @@ import {getSession,mcpRequest} from '../lib/supabase.js';
 import {parsePairing,trustedEntry,UUID,SlopError} from '../lib/contracts.js';
 import {Button,Loading,Modal,Notice} from '../components/ui.jsx';
 import {Icon} from '../components/Icon.jsx';
+import DitherHorizon from '../components/DitherHorizon.jsx';
 import RobotPortrait from '../components/RobotPortrait.jsx';
 import McpSetup from '../components/McpSetup.jsx';
 import WebAiForge from '../components/WebAiForge.jsx';
@@ -76,6 +77,7 @@ export default function Connect({params}) {
  async function autoPublish(connection,enabled){await perform(connection.connection_id,async()=>{const result=await mcpRequest('slop-mcp','/connections/auto-publish',{body:{connection_id:connection.connection_id,enabled}});if(result.connection_id!==connection.connection_id||result.auto_publish!==enabled)throw new SlopError('invalid_response');});}
  async function revoke(){const connection=disconnect;if(!connection)return;await perform('disconnect',async current=>{const result=await mcpRequest('slop-mcp','/connections/revoke',{body:{connection_id:connection.connection_id}});if(result.connection_id!==connection.connection_id||result.status!=='revoked')throw new SlopError('invalid_response');if(current()){setDisconnect(null);setMessage(`${connection.client_name} is disconnected.`);}});}
  return <div className="creator-portal">
+  <DitherHorizon palette="atelier" cellSize={6} intensity={0.36} className="studio-dither-bg"/>
   <header className="studio-bar">
    <div className="studio-bar-left">
     <h1>{user?'Studio':'Create'}</h1>

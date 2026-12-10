@@ -16,6 +16,7 @@ import {useAuth} from '../auth.jsx';
 import {Button,Loading,Notice,Modal} from '../components/ui.jsx';
 import {Icon} from '../components/Icon.jsx';
 import SlopMark from '../components/SlopMark.jsx';
+import DitherHorizon from '../components/DitherHorizon.jsx';
 import ActivityLink from '../components/ActivityLink.jsx';
 import GameCrown from '../components/GameCrown.jsx';
 import GamePreview from '../components/GamePreview.jsx';
@@ -156,6 +157,7 @@ export default function Feed({onPlayingChange}){
  const selectedIndex=games.findIndex(g=>g.id===selected?.id);
 
  return <div className={`reels-page ${playingId?'is-inline-playing':''}`}>
+  {!playingId&&<DitherHorizon palette="atelier" cellSize={6} intensity={0.34} className="reels-dither-bg"/>}
   <h1 className="sr-only">Play</h1>
   <header className="reels-toolbar">
    <a className="reels-brand" href="/" aria-label="Slop home" title="Slop home"><SlopMark/><span>Slop</span></a>

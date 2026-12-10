@@ -255,6 +255,9 @@
 .crown-ticker-cta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#c5f564;flex:none}
 
 /* Obsidian Studio Header & Focused AI Forge Composer (/create) */
+.creator-portal{position:relative;overflow:hidden}
+.studio-dither-bg{position:absolute;inset:0 0 auto;width:100%;height:190px;pointer-events:none;z-index:0;opacity:.7;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,#000 35%,transparent 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,#000 35%,transparent 100%)}
+.creator-portal>*:not(.studio-dither-bg){position:relative;z-index:1}
 .studio-bar{
   display:flex;
   align-items:center;
@@ -615,7 +618,10 @@
   .daily-pill-art{width:24px;height:24px}
   .daily-pill-name{font-size:12px}
   .offline-vault-panel{padding:15px;border-radius:16px}
-  .studio-bar{padding-bottom:12px;margin-bottom:14px}
+  .creator-portal{position:relative;overflow:hidden}
+.studio-dither-bg{position:absolute;inset:0 0 auto;width:100%;height:190px;pointer-events:none;z-index:0;opacity:.7;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,#000 35%,transparent 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.9) 0%,#000 35%,transparent 100%)}
+.creator-portal>*:not(.studio-dither-bg){position:relative;z-index:1}
+.studio-bar{padding-bottom:12px;margin-bottom:14px}
   .studio-bar h1{font-size:24px}
   .forge-textarea{font-size:14.5px;min-height:108px;padding:8px 14px 10px!important}
   .forge-composer-bar{padding:8px 10px}

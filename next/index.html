@@ -80,6 +80,7 @@
 
   <main id="main">
     <section class="hero" id="top">
+      <canvas class="dither-horizon dither-hero" data-palette="atelier" data-cell="6" data-intensity="0.42" aria-hidden="true"></canvas>
       <div class="hero-word" id="hero-word" aria-hidden="true">
         <span class="w" data-fill="solid">Slop</span>
         <span class="w" data-fill="dots">Slop</span>
@@ -148,6 +149,7 @@
          has no controls. To put a newer cut here, run tools/encode-cold-blood-trailer.sh on it:
          the three files it writes are the ones named below. -->
     <section class="film" id="studio" aria-labelledby="studio-title">
+      <canvas class="dither-horizon dither-band" data-palette="crown" data-cell="6" data-intensity="0.34" aria-hidden="true"></canvas>
       <div class="film-frame" id="film">
         <video id="film-video" muted playsinline loop preload="none" disablepictureinpicture disableremoteplayback
                width="1920" height="1080" data-still-at="3.9"
@@ -172,6 +174,7 @@
     </section>
 
     <section class="shelf" id="worlds" aria-labelledby="worlds-title">
+      <canvas class="dither-horizon dither-band" data-palette="atelier" data-cell="6" data-intensity="0.38" aria-hidden="true"></canvas>
       <div class="shelf-head sec-head">
         <p class="eyebrow">Play in your browser</p>
         <h2 id="worlds-title">Slop Worlds</h2>
@@ -303,6 +306,7 @@
   </svg>
 
   <script type="module" src="/js/intro.js"></script>
+  <script type="module" src="/js/dither-wave.js"></script>
   <script type="module" src="/js/main.js"></script>
 </body>
 </html>

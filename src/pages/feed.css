@@ -1,6 +1,8 @@
 html:has(.reels-page),body:has(.reels-page){overflow:hidden;background:#060d18;scrollbar-gutter:auto}
 #root .main.page-feed{max-width:none;min-height:0;margin:0;padding:0;color:#fff;background:#060d18}
-.reels-page{--site-chrome-height:0px;--feed-toolbar:58px;--reel-height:calc(100dvh - var(--feed-toolbar) - env(safe-area-inset-bottom));height:100dvh;position:relative;background:radial-gradient(900px 600px at 50% 0%,rgba(46,102,168,.26),transparent 68%),#060d18}
+.reels-page{--site-chrome-height:0px;--feed-toolbar:58px;--reel-height:calc(100dvh - var(--feed-toolbar) - env(safe-area-inset-bottom));height:100dvh;position:relative;overflow:hidden;background:radial-gradient(900px 600px at 50% 0%,rgba(46,102,168,.26),transparent 68%),#060d18}
+.reels-dither-bg{position:absolute;inset:0 0 auto;width:100%;height:240px;pointer-events:none;z-index:0;opacity:.72;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,#000 32%,transparent 100%);mask-image:linear-gradient(180deg,rgba(0,0,0,.95) 0%,#000 32%,transparent 100%)}
+.reels-toolbar,.reel-stream,.reel-navigation{position:relative;z-index:1}
 
 /* Social Top Bar with Slop Logo */
 .reels-toolbar{
