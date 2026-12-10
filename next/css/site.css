@@ -145,13 +145,19 @@ section .sec-head p.eyebrow { font-size: 13px; color: var(--blue); }
 .nav-logo { display: block; flex: none; width: 48px; height: 48px; margin-left: -10px; border-radius: 12px; color: var(--blue); }
 .nav-logo svg { width: 100%; height: 100%; transition: transform 0.18s var(--ease); }
 .nav-logo:hover svg { transform: scale(1.06); }
-.nav-right { display: flex; align-items: center; gap: 8px; }
-/* One plain text link: no box, no arrow. Tall enough for a thumb. */
+.nav-right { display: flex; align-items: center; gap: 18px; }
+/* Plain text links plus a restrained 12px Play button; tall enough for a thumb. */
 .nav-link {
   display: inline-flex; align-items: center; min-height: 44px;
   text-decoration: none; font-size: 16px; font-weight: 650; letter-spacing: -0.005em; color: var(--ink);
 }
 .nav-link:hover, .nav-link:focus-visible { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+.nav-play {
+  min-height: 36px; padding: 0 14px; border-radius: 10px;
+  background: rgba(97, 166, 228, 0.16); border: 1px solid rgba(191, 224, 250, 0.24);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.nav-play:hover, .nav-play:focus-visible { text-decoration: none; background: rgba(97, 166, 228, 0.28); border-color: var(--blue); }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -283,8 +289,13 @@ section .sec-head p.eyebrow { font-size: 13px; color: var(--blue); }
 }
 .tile:hover .tile-name, .tile:focus-visible .tile-name { opacity: 1; }
 .tile:focus-visible { outline-offset: -3px; }
-/* Worlds always show their name, and say what a tap does. */
-.rail .tile-name { opacity: 1; padding: 64px 20px 18px; font-size: clamp(19px, 1.5vw, 23px); font-weight: 720; letter-spacing: -0.02em; }
+/* Worlds always show their name over a deep scrim so light game art never washes out the label. */
+.rail .tile-name {
+  opacity: 1; padding: 80px 20px 18px;
+  background: linear-gradient(180deg, transparent 0%, rgba(5, 8, 15, 0.58) 46%, rgba(5, 8, 15, 0.92) 100%);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+  font-size: clamp(19px, 1.5vw, 23px); font-weight: 720; letter-spacing: -0.02em;
+}
 
 /* Plain links: what crawlers and no-JavaScript visitors get. Scripts turn them into the clips. */
 .feed-static { align-self: center; display: flex; flex-wrap: wrap; gap: 10px 22px; }

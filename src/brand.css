@@ -120,7 +120,7 @@ details p{margin:12px 0}
 .fatal{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:22px;padding:30px}
 
 /* Core Buttons, Chips & Links */
-.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--button-bg);color:var(--button-ink);border:1px solid transparent;border-radius:999px;min-height:46px;padding:12px 22px;font-size:14px;font-weight:600;box-shadow:none;white-space:nowrap;transition:transform .16s ease,background-color .16s ease,border-color .16s ease}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--button-bg);color:var(--button-ink);border:1px solid transparent;border-radius:12px;min-height:46px;padding:12px 22px;font-size:14px;font-weight:600;box-shadow:none;white-space:nowrap;transition:transform .16s ease,background-color .16s ease,border-color .16s ease}
 .button:hover:not(:disabled){background:#3f81c3;transform:translateY(-1px)}
 :root[data-theme=light] .button:hover:not(:disabled){background:#133873}
 .button.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -128,7 +128,7 @@ details p{margin:12px 0}
 .button.secondary:hover:not(:disabled){background:var(--hover);border-color:var(--blue-500)}
 .button.mint{background:var(--mint);color:var(--ink);border-color:var(--line)}
 .button.pink{background:#fce1eb;color:#4a1c31;border-color:#ebc6d4}
-.button.small{font-size:12px;min-height:38px;border-radius:999px;padding:8px 16px}
+.button.small{font-size:12px;min-height:38px;border-radius:12px;padding:8px 16px}
 .button.small svg{width:16px;height:16px}
 
 .icon-button{display:inline-grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink)}
@@ -138,7 +138,7 @@ details p{margin:12px 0}
 .inline-link{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:550}
 .inline-link:hover{text-decoration:underline;text-underline-offset:4px}
 
-.chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;border:1px solid var(--line);background:var(--surface);color:var(--soft);border-radius:999px;font-size:12px;padding:8px 16px;min-height:35px}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;border:1px solid var(--line);background:var(--surface);color:var(--soft);border-radius:10px;font-size:12px;padding:8px 14px;min-height:35px}
 .chip:hover{border-color:var(--blue-500);color:var(--ink)}
 .chip.selected{background:var(--button-bg);color:var(--button-ink);border-color:transparent}
 .copy-control{display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -251,7 +251,7 @@ details p{margin:12px 0}
 .theater-modal.modal{animation:theater-arrive .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes theater-arrive{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 .theater-modal .player-start-overlay{background:transparent;align-items:flex-end;padding-bottom:30px}
-.theater-modal .player-start-overlay>span{font-size:13px;padding:12px 22px;border-radius:999px;background:#c5f564;color:#001e4c;font-weight:650;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.theater-modal .player-start-overlay>span{font-size:13px;padding:12px 22px;border-radius:12px;background:#c5f564;color:#001e4c;font-weight:650;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 
 .launch-loading.modal{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:20px 28px;border:0;border-radius:0;background:#060d18;color:#f4f8fc;overflow:hidden}
 .launch-loading .modal-top{height:45px;margin:0}

@@ -41,9 +41,9 @@ html:has(.reels-page),body:has(.reels-page){overflow:hidden;background:#060d18;s
   display:inline-flex;
   align-items:center;
   gap:6px;
-  min-height:36px;
+  min-height:38px;
   padding:6px 14px;
-  border-radius:999px;
+  border-radius:12px;
   background:#c5f564;
   color:#001e4c;
   font-size:12.5px;
@@ -116,9 +116,10 @@ html:has(.reels-page),body:has(.reels-page){overflow:hidden;background:#060d18;s
 }
 .reel-tap-ring>svg{margin-left:3px}
 .reel-tap-label{
-  padding:4px 12px;
-  border-radius:999px;
-  background:rgba(0,20,52,.72);
+  padding:5px 12px;
+  border-radius:10px;
+  background:rgba(0,20,52,.78);
+  border:1px solid rgba(191,224,250,.18);
   color:#edf5fd;
   font-size:11.5px;
   font-weight:600;
@@ -137,7 +138,7 @@ html:has(.reels-page),body:has(.reels-page){overflow:hidden;background:#060d18;s
   gap:5px;
   min-height:34px;
   padding:5px 12px;
-  border-radius:999px;
+  border-radius:10px;
   background:rgba(0,22,56,.86);
   border:1px solid rgba(191,224,250,.28);
   color:#ffffff;
@@ -174,10 +175,11 @@ html:has(.reels-page),body:has(.reels-page){overflow:hidden;background:#060d18;s
 .reel-side h2{font-size:clamp(26px,2.3vw,36px);line-height:1.04;letter-spacing:-.04em;font-weight:650;margin:0;overflow-wrap:anywhere}
 .reel-side p{font-size:12.5px;color:#96b0cf;line-height:1.58;margin:0}
 .reel-side-description{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.reel-side-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#root .reel-side .reel-play-cta{background:#c5f564;color:#001e4c;border-color:transparent;min-height:44px;font-size:13px;font-weight:650;padding:10px 20px}
+.reel-side-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+#root .reel-side .reel-play-cta{flex:1 0 100%;width:100%;background:#c5f564;color:#001e4c;border-color:transparent;border-radius:12px;min-height:44px;font-size:13.5px;font-weight:650;padding:10px 20px}
 #root .reel-side .reel-play-cta:hover{background:#d4ff7a;color:#001e4c}
-.reel-remix-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 15px;border-radius:999px;background:rgba(191,224,250,.1);border:1px solid rgba(191,224,250,.22);color:#e6f0fb;font-size:12px;font-weight:550;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease}
+.reel-remix-btn{flex:1 1 0;justify-content:center;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 12px;border-radius:12px;background:rgba(191,224,250,.1);border:1px solid rgba(191,224,250,.22);color:#e6f0fb;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color 150ms ease,border-color 150ms ease}
+.reel-side-actions .offline-save-btn{flex:1 1 0;justify-content:center;min-height:40px;border-radius:12px}
 .reel-remix-btn:hover{background:rgba(191,224,250,.18);border-color:#61a6e4}
 
 .reel-side>.game-crown{
@@ -244,7 +246,7 @@ html:has(.reels-page),body:has(.reels-page){overflow:hidden;background:#060d18;s
 .reel-plays{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:rgba(255,255,255,.78)}
 .reel-byline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 5px}
 .reel-creator-inline{pointer-events:auto;display:inline-block;font-size:12px;font-weight:600;color:rgba(191,224,250,.92);text-decoration:none}
-.reel-remix-lineage{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(97,166,228,.16);border:1px solid rgba(191,224,250,.28);color:#dcebff;font-size:11px;font-weight:600;text-decoration:none}
+.reel-remix-lineage{pointer-events:auto;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;background:rgba(97,166,228,.16);border:1px solid rgba(191,224,250,.28);color:#dcebff;font-size:11px;font-weight:600;text-decoration:none}
 .reel-remix-lineage:hover{background:rgba(97,166,228,.28);color:#ffffff}
 .reel-caption .reel-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.4;color:rgba(255,255,255,.9);margin:0 0 10px}
 
@@ -255,9 +257,9 @@ html:has(.reels-page),body:has(.reels-page){overflow:hidden;background:#060d18;s
   gap:7px;
   width:100%;
   max-width:288px;
-  min-height:34px;
-  padding:6px 11px;
-  border-radius:999px;
+  min-height:36px;
+  padding:6px 12px;
+  border-radius:12px;
   background:linear-gradient(90deg,rgba(246,209,123,.28) 0%,rgba(246,209,123,.17) 55%,rgba(246,209,123,.09) 100%);
   border:1px solid rgba(255,233,168,.38);
   color:#fffdf7;
@@ -271,7 +273,7 @@ html:has(.reels-page),body:has(.reels-page){overflow:hidden;background:#060d18;s
 .reel-crown-plate.is-open{width:fit-content;font-size:12.5px;font-weight:650;color:#fff4d9}
 
 .reel-navigation{position:absolute;right:24px;bottom:28px;display:flex;gap:9px;z-index:5}
-.reel-navigation button{width:40px;height:40px;border-radius:50%;color:#cde0f4;background:rgba(15,34,64,.75);border:1px solid rgba(191,224,250,.2);font-size:18px}
+.reel-navigation button{width:40px;height:40px;border-radius:12px;color:#cde0f4;background:rgba(15,34,64,.75);border:1px solid rgba(191,224,250,.2);font-size:18px}
 .reel-navigation button:disabled{opacity:.25}
 .reels-end{min-height:var(--reel-height);scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .reels-end .loading p{color:#b8cde6}
@@ -327,20 +329,20 @@ html:has(.reels-page),body:has(.reels-page){overflow:hidden;background:#060d18;s
   .reels-toolbar{
     position:absolute;
     inset:0 0 auto;
-    height:calc(54px + env(safe-area-inset-top));
-    padding:env(safe-area-inset-top) 12px 0;
+    height:calc(62px + env(safe-area-inset-top));
+    padding:env(safe-area-inset-top) 12px 6px;
     grid-template-columns:auto minmax(0,1fr) auto;
     gap:6px;
     z-index:8;
     border:0;
-    background:linear-gradient(rgba(4,10,22,.74),transparent);
+    background:linear-gradient(180deg,rgba(4,10,22,.88) 0%,rgba(4,10,22,.56) 64%,transparent 100%);
     pointer-events:none;
   }
   .reels-page.is-inline-playing .reels-toolbar{display:none}
   .reels-toolbar>*{pointer-events:auto}
   .reels-brand span,.reels-create-btn{display:none}
   .reels-order{gap:12px}
-  .reels-order>button{font-size:13.5px}
+  .reels-order>button{font-size:13.5px;color:rgba(240,247,255,.88);text-shadow:0 1px 8px rgba(0,0,0,.8)}
   .reels-tools{gap:4px}
   .reels-tools .activity-link,.reels-filter{width:36px;height:36px;background:transparent;border:0;color:#ffffff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.65))}
   .reel{padding:0}
