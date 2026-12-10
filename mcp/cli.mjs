@@ -9,6 +9,7 @@ import { gameTemplate } from "./game-template.mjs";
 import { checkBundle } from "./bundle-check.mjs";
 import { pairingResult } from "./pairing-display.mjs";
 import { GAME_TYPE_GUIDE, gameTypes } from './game-types.mjs';
+import { AVATAR_SDK_GUIDE } from './game-template.mjs';
 
 const bridge = new SlopBridge({
   base: process.env.SLOP_MCP_URL ??
@@ -21,6 +22,7 @@ const bridge = new SlopBridge({
 const server = new McpServer({ name: "slop", version: "0.8.0" });
 const gameTypeInput=z.enum(['single-player','multiplayer']).describe('Required explicit choice. single-player means one human (CPU opponents allowed); multiplayer means two humans online using turns-v1. Use slop_game_types before creating a project.');
 server.registerResource('game-types','slop://guides/game-types',{title:'Single-player or online multiplayer',description:'Choose the game type before creating, checking or publishing a Slop project.',mimeType:'text/markdown'},async uri=>({contents:[{uri:uri.href,mimeType:'text/markdown',text:GAME_TYPE_GUIDE}]}));
+server.registerResource('avatar-sdk','slop://guides/avatar-sdk',{title:'Slop 3D Avatar & World SDK',description:'Build 3D games and Worlds using the player’s real customized 83-GLB Slop 3D Avatar, animations, weapons, and World multiplayer.',mimeType:'text/markdown'},async uri=>({contents:[{uri:uri.href,mimeType:'text/markdown',text:AVATAR_SDK_GUIDE}]}));
 function result(data) {
   return { content: [{ type: "text", text: JSON.stringify(data) }] };
 }
@@ -60,7 +62,9 @@ tool(
 );
 tool('slop_game_types','Read before creating a project: choose single-player or online turn-based multiplayer explicitly. Explains supported runtimes, catalog placement, constraints and the matching check/send/publish workflow.',{},gameTypes,{readOnlyHint:true,openWorldHint:false});
 
-tool("slop_game_template", "Create a NEW game only after explicitly choosing game_type. single-player: one human, optional CPU opponents; persistent:true makes a single-player World. multiplayer: two humans online taking turns through Slop.match/turns-v1, never real-time or CPU-only. Choose target_platform separately for controls. Returns the canonical runtime, source type declaration, working canvas and concise HUD instructions. No account needed.", {game_type:gameTypeInput,target_platform:z.enum(['mobile','desktop','cross-platform']).default('cross-platform'),persistent:z.boolean().default(false).describe('Only single-player Worlds may persist durable run/profile progress.'),multiplayer:z.boolean().optional().describe('Deprecated compatibility hint; use game_type. If supplied, it must agree with game_type.')}, gameTemplate, {readOnlyHint:true,openWorldHint:false});
+tool('slop_avatar_sdk','Read the 1:1 Slop 3D Avatar & World SDK reference (83-GLB custom player avatars, locomotion/emote/weapon animations, SlopWorldSDK.join). Call slop_game_template with avatar_world:true to get a ready-to-run 3D Avatar World bundle.',{},async ()=>({sdk:'@slop/avatar-sdk',world_sdk:'@slop/world-sdk',guide:AVATAR_SDK_GUIDE,resource:'slop://guides/avatar-sdk'}),{readOnlyHint:true,openWorldHint:false});
+
+tool("slop_game_template", "Create a NEW game only after explicitly choosing game_type. single-player: one human, optional CPU opponents; persistent:true makes a single-player World; avatar_world:true bundles SlopAvatarSDK + SlopWorldSDK so the player’s exact 3D customized Slop avatar, animations, and weapons work out of the box. multiplayer: two humans online taking turns through Slop.match/turns-v1. Choose target_platform separately for controls.", {game_type:gameTypeInput,target_platform:z.enum(['mobile','desktop','cross-platform']).default('cross-platform'),persistent:z.boolean().default(false).describe('Only single-player Worlds may persist durable run/profile progress.'),avatar_world:z.boolean().default(false).describe('Inject SlopAvatarSDK (83-GLB player avatars, weapons, animations) and SlopWorldSDK into a 3D World starter template.'),multiplayer:z.boolean().optional().describe('Deprecated compatibility hint; use game_type. If supplied, it must agree with game_type.')}, gameTemplate, {readOnlyHint:true,openWorldHint:false});
 
 tool(
   "slop_send_draft",

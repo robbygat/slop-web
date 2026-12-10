@@ -54,7 +54,73 @@ const persistentGame=`async function boot(){
  });
 }
 boot().catch(error=>{console.error('Slop World could not open',error);});`;
-export async function gameTemplate({game_type,target_platform='cross-platform',persistent=false,multiplayer}={}){
+export const AVATAR_SDK_GUIDE = `# Slop 3D Avatar & World SDK (\`SlopAvatarSDK\` + \`SlopWorldSDK\`)
+
+Use \`slop_game_template\` with \`game_type: "single-player", avatar_world: true\` to receive a working 3D Avatar World starter with \`slop-avatar-sdk.js\` and \`slop-world-sdk.js\` pre-bundled!
+
+## Quick Start
+1. Load Three.js via \`const THREE = await Slop.three();\`.
+2. Join the World & spawn the player's **exact customized 3D Slop Avatar** (hair, skin, outfit, gear, crown, body sliders):
+   \`\`\`js
+   const world = await window.SlopWorldSDK.join({
+     scene, THREE, worldId: 'my-avatar-world', maxPlayers: 12,
+     spawnPoint: { x: 0, y: 0, z: 0 }
+   });
+   const player = world.localPlayer; // Live 59-bone humanoid rig!
+   \`\`\`
+3. **Animations & Weapons**:
+   - Locomotion: \`player.setLocomotion({ speed, moving, grounded, jumping, yaw })\`
+   - Emotes: \`player.playAnimation('wave' | 'celebrate' | 'pose_cool' | 'pose_dance' | 'pose_shrug')\`
+   - Upper-body actions: \`player.setUpperBodyAction('aim_rifle' | 'shoot_recoil' | 'reload_mag' | 'swing_melee' | 'hold_twohand')\`
+   - Built-in Weapons: \`const gun = SlopAvatarSDK.createSlopWeapon(THREE, 'rifle' | 'blaster' | 'pistol'); const arms = SlopAvatarSDK.equipSlopWeapon(player, gun); arms.fire();\`
+4. **Spawn NPC / Bot Avatars**:
+   \`const bot = await SlopAvatarSDK.createSlopAvatarActor(THREE, { gender:'male', jacketId:'jacket_varsity', jacketColor:'crimson' }, { glbBaseUrl: world.glbBaseUrl, quality: 'low', targetHeight: 1.85 });\`
+5. Always call \`Slop.ready()\` after the first rendered frame and set \`preserveDrawingBuffer: true\` on \`THREE.WebGLRenderer\`.`;
+
+const avatarWorldIndex = target => '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="slop-runtime" content="persistent-v1"><meta name="slop-target" content="'+target+'"><title>Slop Avatar World</title></head><body style="margin:0;overflow:hidden;background:#87c5f5;"><script src="slop.js"></script><script src="slop-avatar-sdk.js"></script><script src="slop-world-sdk.js"></script><script src="game.js"></script></body></html>';
+
+const avatarWorldGame = `async function boot() {
+  const save = await Slop.persist({ version: 1, run: { score: 0, __label: 'Arena' }, profile: { best: 0 }, migrate: (old) => old });
+  const THREE = await Slop.three();
+  const surface = Slop.create({ renderer: '3d', background: '#87c5f5' });
+  const renderer = new THREE.WebGLRenderer({ canvas: surface.canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(surface.width || window.innerWidth, surface.height || window.innerHeight, false);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87c5f5);
+  scene.add(new THREE.HemisphereLight(0xeef6ff, 0x7c8c6e, 1.1));
+  const sun = new THREE.DirectionalLight(0xfff5dc, 1.6); sun.position.set(10, 18, 8); scene.add(sun);
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 0.8, 32), new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.85 }));
+  floor.position.y = -0.4; scene.add(floor);
+  const camera = new THREE.PerspectiveCamera(56, (surface.width || 720) / Math.max(1, surface.height || 1280), 0.1, 140);
+  const world = await window.SlopWorldSDK.join({ scene, THREE, worldId: 'custom-avatar-world', maxPlayers: 12, spawnPoint: { x: 0, y: 0, z: 0 } });
+  const player = world.localPlayer;
+  let yaw = 0, px = 0, pz = 0, ready = false;
+  Slop.onRestart(() => { px = 0; pz = 0; save.run.score = 0; Slop.score(0); });
+  Slop.loop(({ dt, width, height }) => {
+    const step = Math.min(dt || 0.016, 0.05);
+    if (Slop.input.down) {
+      const dx = (Slop.input.x / Math.max(1, width) - 0.5) * 2;
+      const dz = (Slop.input.y / Math.max(1, height) - 0.5) * 2;
+      const len = Math.hypot(dx, dz);
+      if (len > 0.1) { yaw = Math.atan2(dx, dz); px += (dx / len) * 5.2 * step; pz += (dz / len) * 5.2 * step; }
+      player.setLocomotion({ speed: 5.2, moving: len > 0.1, grounded: true, yaw });
+    } else {
+      player.setLocomotion({ speed: 0, moving: false, grounded: true, yaw });
+    }
+    player.group.position.set(px, 0, pz);
+    player.group.rotation.y = yaw;
+    player.update(step);
+    camera.aspect = width / Math.max(1, height); camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    camera.position.set(px, 4.4, pz + 7.2); camera.lookAt(px, 1.2, pz);
+    renderer.render(scene, camera);
+    if (!ready) { ready = true; Slop.ready(); }
+  });
+}
+boot().catch(e => console.error('Avatar World boot failed', e));`;
+
+export async function gameTemplate({game_type,target_platform='cross-platform',persistent=false,avatar_world=false,multiplayer}={}){
  gameType(game_type);
  if(multiplayer!==undefined&&multiplayer!==(game_type==='multiplayer'))throw new Error('game_type_mismatch');
  multiplayer=game_type==='multiplayer';
@@ -72,6 +138,23 @@ export async function gameTemplate({game_type,target_platform='cross-platform',p
     'slop.js':await readFile(new URL('./runtime/multiplayer-v1.js',import.meta.url),'utf8'),
     'slop.spec.json':JSON.stringify({game_type,multiplayer:contract}),
     'game.js':multiplayerGame}};
+ }
+ if(avatar_world){
+  if(multiplayer)throw new Error('Avatar Worlds use single-player persistent-v1 with SlopWorldSDK.');
+  const runtime='persistent-v1';
+  return {
+   game_type,runtime,target_platform,persistent:true,avatar_world:true,
+   instructions:`3D Slop Avatar World starter with SlopAvatarSDK (83-GLB customized player avatars, animations, weapons) and SlopWorldSDK pre-bundled!\n\n${AVATAR_SDK_GUIDE}\n\nKeep slop.js unchanged and slop.spec.json persistent:true. Run slop_check_bundle before slop_send_draft.`,
+   files:{
+    'index.html':avatarWorldIndex(target_platform),
+    'slop.js':await readFile(new URL('./runtime/persistent-v1.js',import.meta.url),'utf8'),
+    'slop-avatar-sdk.js':await readFile(new URL('./runtime/slop-avatar-sdk.js',import.meta.url),'utf8'),
+    'slop-world-sdk.js':await readFile(new URL('./runtime/slop-world-sdk.js',import.meta.url),'utf8'),
+    'slop-platform.json':JSON.stringify({target_platform}),
+    'slop.spec.json':JSON.stringify({game_type,multiplayer:false,persistent:true,avatar_world:true,first_load:['index.html','slop.js','slop-avatar-sdk.js','slop-world-sdk.js','game.js','slop-platform.json']}),
+    'game.js':avatarWorldGame
+   }
+  };
  }
  if(!persistent)return template;
  const runtime='persistent-v1';
