@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#001e4c">
-  <meta name="description" content="The slop.game privacy policy, updated October 1, 2026.">
+  <meta name="description" content="The slop.game privacy policy, updated December 10, 2026.">
   <link rel="canonical" href="https://slop.game/privacy/">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-slop-cobalt.svg">
@@ -22,7 +22,7 @@
   <header class="legal-header">
     <p class="eyebrow">Legal</p>
     <h1>Privacy Policy</h1>
-    <p class="effective">Updated October 1, 2026</p>
+    <p class="effective">Updated December 10, 2026</p>
   </header>
 
   <article>
@@ -36,6 +36,7 @@
       <li>Account information, such as email address, username, profile details, age band, optional US-residency response, guardian-permission attestation, and sign-in provider identifiers.</li>
       <li>Creator and community information, including prompts; game source and bundle files that are generated, pasted, or imported; published or unlisted games; comments and GIF URLs; scores, likes, saves, follows, blocks, reports, and remix relationships.</li>
       <li>Circle information, including conversation membership, messages, attachments, and message-report records. Messages are visible to conversation participants and reported messages may be reviewed by authorized safety personnel.</li>
+      <li>Avatar and multiplayer information, including your avatar look and cosmetics, display name, party and lobby membership, and, while you are in a shared world or match, your in-world movement, actions, and scores, which are shared in real time with the other players in that room.</li>
       <li>Progression and account-state information, including game credits, Slop Coins, virtual items, and relevant purchase or entitlement records.</li>
       <li>Usage and device information needed to operate and secure the service, including plays, app version and build, platform, operating-system and WebView major versions, game-runtime and SDK versions, selected and actual model identifiers, IP address, operational error categories and machine codes, sampled game-session milestones, crash and performance measurements, and Firebase installation identifiers and Cloud Messaging device tokens used to provide optional notifications.</li>
     </ul>
@@ -56,6 +57,10 @@
     <p>On Android, Firebase Cloud Messaging initializes at app startup and may generate an installation identifier and messaging registration token, and process app/device metadata, before sign-in or notification permission. If you enable notifications while signed in, Slop registers the device token with your account to deliver Crown, message, and social activity alerts, plus operational reliability alerts for administrators. Slop rotates or removes its account-linked token registration when the provider changes it or you sign out. A notification may identify the activity that occurred, but Slop does not include private Circle message bodies in lock-screen push payloads. Reliability pushes also exclude raw diagnostic details; you open the app to inspect them.</p>
     <p>Slop's operational diagnostics are used to support the service and investigate reliability and security problems. They are not used to build advertising profiles. Advertising services, when enabled, have separate data practices and choices described below.</p>
 
+    <h2>Multiplayer, parties, and voice chat</h2>
+    <p>Slop Worlds are shared 3D games. When you join a world, a private lobby, or a match, other players in the same room can see your display name, avatar look, movement, and in-game actions, and the results of the match. Room and lobby codes are used to connect players and are not intended to be public.</p>
+    <p>Party voice chat is optional and off until you turn your microphone on. Slop does not record or store voice audio. Voice goes directly between the phones in your party over encrypted WebRTC (DTLS-SRTP) and does not pass through Slop's servers. To connect phones, Slop relays short connection messages (WebRTC session descriptions, which contain IP addresses and ports) through Supabase Realtime, which keeps them for about three days, and the app asks a public Google STUN server for your device's public IP address. Other people in your party can hear you and may learn your IP address through the connection. Slop requires microphone permission only when you turn voice on, and you can turn it off or revoke permission at any time in the app or in device Settings. You can mute players, leave a party, block users, and report behavior in the app.</p>
+    <p>The camera permission is used only if you choose to scan a Slop QR code to connect a game-building agent, and Slop does not store camera images.</p>
     <h2>Advertising and privacy choices</h2>
     <p>Third-party advertising is not enabled in the current public release. In ad-enabled mobile-app releases, eligible signed-in accounts without an active Slop Pro subscription may see clearly identified native ads between feed games and occasional full-screen ads between completed runs. Ads do not appear as banners over gameplay. Slop uses Google AdMob and the Google Mobile Ads SDK and currently requests non-personalized ads, including when you permit tracking on iOS.</p>
     <p>Before requesting ads, Slop checks the current account, subscription status, age treatment, app visibility, and Google's User Messaging Platform (UMP) ad-request permission. UMP may contact Google and display a required privacy message. Unknown account, age, subscription, or permission state prevents an ad request. Accounts identified as ages 13–17 with the required guardian attestation receive teen and under-age-of-consent treatment; Slop is not directed to children under 13.</p>

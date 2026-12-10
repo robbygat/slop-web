@@ -7,11 +7,11 @@ const policies = () => Promise.all(
     readFile(new URL('../public/' + path, import.meta.url), 'utf8')),
 );
 
-test('privacy aliases publish the same October 1 policy with retained public controls', async () => {
+test('privacy aliases publish the same December 10 policy with retained public controls', async () => {
   const [mirror, canonical] = await policies();
   assert.equal(mirror, canonical);
-  assert.match(canonical, /Updated October 1, 2026/);
-  assert.match(canonical, /privacy policy, updated October 1, 2026/);
+  assert.match(canonical, /Updated December 10, 2026/);
+  assert.match(canonical, /privacy policy, updated December 10, 2026/);
   assert.match(canonical, /href="\/delete-account\/"/);
   assert.match(canonical, /not directed to children under 13/);
   assert.match(canonical, /aria-current="page" href="\/privacy\/"/);
@@ -57,5 +57,15 @@ test('Google categories, identifiers, retention and reachable choices are disclo
     assert.match(policy, /diagnostic-retention periods do not set Google's retention periods/);
     assert.doesNotMatch(policy, /We do not sell personal information|no identifiers|processes no data/);
     assert.doesNotMatch(policy, /does not[^<]*request tracking permission|publication[^<]*pending/);
+  }
+});
+
+test('privacy policy discloses multiplayer, party voice chat, and camera use', async () => {
+  for (const policy of await policies()) {
+    assert.match(policy, /<h2>Multiplayer, parties, and voice chat<\/h2>/);
+    assert.match(policy, /Slop does not record or store voice audio/);
+    assert.match(policy, /DTLS-SRTP/);
+    assert.match(policy, /public Google STUN server/);
+    assert.match(policy, /scan a Slop QR code/);
   }
 });
