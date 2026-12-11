@@ -198,6 +198,37 @@ both. The server intentionally writes nothing until its host sends an MCP
 handshake. If the desktop app cannot resolve `npx`, replace it with the absolute
 path printed by `command -v npx` and allow a 60-second startup timeout.
 
+### Antigravity
+
+Merge this entry into `~/.gemini/antigravity/mcp_config.json` (or Antigravity → Plugins / MCP settings), then reload MCP servers:
+
+```json
+{
+  "mcpServers": {
+    "slop": {
+      "command": "npx",
+      "args": [
+        "--yes",
+        "--package=https://slop.game/downloads/slop-game-mcp-0.8.0.tgz",
+        "slop-mcp"
+      ]
+    }
+  }
+}
+```
+
+### Build 3D Slop Avatar Worlds in Plain English
+
+Call `slop_avatar_sdk` (or read `slop://guides/avatar-sdk`) and `slop_game_template` with `game_type: "single-player", avatar_world: true` to build landscape-first (`820x340` / `1280x720`, `.swh-rotate` portrait gate) 8-player 3D Worlds powered by the **4-Layer Slop Avatar Animation Engine**:
+
+1. **Layer 1**: 96 mocap clips + continuous `actor.setTurnRate(radPerSec)` turn banking.
+2. **Layer 2**: 36 blended interruptible `actor.setState()` & `actor.act()` actions (`dash`, `roll`, `slide`, `wall_slide`, `swing`, `shove`, `hit_react`, `tumble`, `victory`).
+3. **Layer 3**: Custom 2-bone analytic Foot/Hand IK inside `actor.onPose('face')` with impact-scaled landing squash.
+4. **Layer 4**: Expressive face/body `actor.react()` events + live GPU hair & cloth secondary springs.
+
+Example starter prompt:
+> *"Build an 8-player sunlit rooftop parkour world using real 3D Slop Avatars with wall-running, slide vaults, and Crown scoring. Read `slop_avatar_sdk`, start from `slop_game_template (avatar_world: true)`, verify with `slop_check_bundle`, and send a private draft via `slop_send_draft`."*
+
 ### Cursor and other local MCP clients
 
 Merge the Slop entry into `~/.cursor/mcp.json`, preserving your other servers,

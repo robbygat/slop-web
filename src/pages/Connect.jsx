@@ -90,6 +90,17 @@ export default function Connect({params}) {
   </header>
   <Notice error={error||account.error} onRetry={()=>account.refresh()}/>{status&&<p className="success" role="status">{status}</p>}
   {pairing&&!review&&!linkOpen&&<div className="portal-pair-reminder"><Icon name="connect"/><span>Your connection is ready to review.</span><Button onClick={()=>user?inspect():signIn()} disabled={!!busy}>{user?'Review access':'Sign in to connect'}</Button></div>}
+  <section className="mcp-hero-strip" aria-label="Build 3D Slop Avatar Worlds with MCP">
+   <div className="mcp-hero-strip-body">
+    <div className="mcp-hero-strip-kicker">Slop MCP 0.8.0 · 3D Avatar &amp; World Toolkit</div>
+    <h2>Build 3D Slop Avatar Worlds from Claude Code, Cursor, Codex, or Antigravity.</h2>
+    <p>Describe any 3D game in plain English — your agent builds with real customized 83-GLB Slop Avatars and drops a private playtest straight onto your phone.</p>
+    <div className="mcp-hero-pills"><span>96 Mocap Clips</span><span>36 Blended Actions</span><span>2-Bone onPose IK</span><span>GPU Hair &amp; Cloth</span><span>8-Player World SDK</span></div>
+   </div>
+   <div className="mcp-hero-strip-actions">
+    <Button onClick={()=>setSetup(true)}><Icon name="connect" size={16}/>Connect MCP &amp; Prompts</Button>
+   </div>
+  </section>
   {user&&toPlaytest&&<section className="creator-next-move" aria-label="Ready playtest"><span className="creator-next-icon"><Icon name={nextMove.icon} size={22}/></span><div><h2>{nextMove.title}</h2><p>{nextMove.body}</p></div><Button disabled={!!busy||nextMove.disabled} onClick={nextMove.run}>{nextMove.action}<Icon name="arrow" size={16}/></Button></section>}
   {(!user||view==='inbox')&&<WebAiForge key={user?.id||'guest'} connected={active.length>0&&!account.error} onOpenCodingApps={()=>setSetup(true)}/>}
   {!user?null:
