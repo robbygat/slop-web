@@ -177,7 +177,13 @@ test("official SDK performs real STDIO handshake, lists tools, and returns hones
     assert.ok(listed.tools.find(t=>t.name==="slop_send_draft").inputSchema.required.includes("target_platform"));
     for(const name of ['slop_game_template','slop_check_bundle','slop_send_draft','slop_publish'])assert.ok(listed.tools.find(t=>t.name===name).inputSchema.required.includes('game_type'));
     const resources=await client.listResources();assert.ok(resources.resources.some(r=>r.uri==='slop://guides/game-types'));
+    assert.ok(resources.resources.some(r=>r.uri==='slop://guides/avatar-sdk'));
     const guide=await client.readResource({uri:'slop://guides/game-types'});assert.match(guide.contents[0].text,/Real-time multiplayer is unsupported/);
+    const avGuide=await client.readResource({uri:'slop://guides/avatar-sdk'});assert.match(avGuide.contents[0].text,/4-Layer Slop Character Animation Engine/);
+    const avTool=JSON.parse((await client.callTool({name:'slop_avatar_sdk',arguments:{}})).content[0].text);
+    assert.equal(avTool.animation_contract.layers.length,4);
+    assert.equal(avTool.landscape_contract.portrait_gate,'.swh-rotate');
+    assert.match(avTool.guide,/resolveGlbBaseUrl/);
     const choices=JSON.parse((await client.callTool({name:'slop_game_types',arguments:{}})).content[0].text);assert.deepEqual(choices.game_types.map(t=>t.game_type),['single-player','multiplayer']);
     const missing=await client.callTool({name:'slop_game_template',arguments:{target_platform:'desktop'}});assert.equal(missing.isError,true);
     const template=await client.callTool({name:"slop_game_template",arguments:{game_type:'single-player',target_platform:"desktop"}});assert.equal(JSON.parse(template.content[0].text).target_platform,"desktop");

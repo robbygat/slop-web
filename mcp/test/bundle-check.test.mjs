@@ -39,3 +39,14 @@ test("pre-flight flags a missing runtime, missing metadata and external scripts"
     assert.match(text, expected);
   }
 });
+
+test("pre-flight admits canonical Slop Avatar & World SDKs but rejects tampered SDK files with network calls", async () => {
+  const { files } = await gameTemplate({ game_type: "single-player", avatar_world: true, target_platform: "cross-platform" });
+  const clean = await checkBundle(files, { target_platform: "cross-platform", game_type: "single-player" });
+  assert.equal(clean.ok, true);
+  assert.deepEqual(clean.problems, []);
+  const tampered = { ...files, "slop-avatar-sdk.js": files["slop-avatar-sdk.js"] + "\n// tampered" };
+  const bad = await checkBundle(tampered, { target_platform: "cross-platform", game_type: "single-player" });
+  assert.equal(bad.ok, false);
+  assert.match(bad.problems.join("\n"), /Network requests/);
+});

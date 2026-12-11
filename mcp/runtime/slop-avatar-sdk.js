@@ -1708,7 +1708,7 @@ const { SLOP_AVATAR_EMOTION_VERSION, SLOP_AVATAR_EMOTIONS, SLOP_AVATAR_EMOTION_P
  *     character's resting mood.
  *
  * Usage
- *   import { attachSlopAvatarEmotion } from './slop-avatar-emotion.js';
+ *   const { attachSlopAvatarEmotion } = window.SlopAvatarSDK;
  *   const emo = attachSlopAvatarEmotion(player, { mood: 'cheerful', camera });
  *   emo.feel('joy', 0.8);            // optional manual control
  *   emo.react('hit', { from: enemy.position });

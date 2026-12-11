@@ -19,7 +19,9 @@
     "runtime-policy.mjs",
     "runtime/creator-v1.js",
     "runtime/persistent-v1.js",
-    "runtime/multiplayer-v1.js"
+    "runtime/multiplayer-v1.js",
+    "runtime/slop-avatar-sdk.js",
+    "runtime/slop-world-sdk.js"
   ],
   "engines": {
     "node": ">=22.12"

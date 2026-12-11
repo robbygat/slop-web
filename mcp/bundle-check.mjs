@@ -11,11 +11,21 @@ import {mcpRuntimeProblem} from './runtime-policy.mjs';
 // `warnings` are likely mistakes.
 const PATH = /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:html|js|css|json|svg|txt)$/;
 const runtimeDigests=new Map();
+const CANONICAL_SDKS = new Set(["slop-avatar-sdk.js", "slop-world-sdk.js"]);
 
 async function canonicalRuntimeDigest(persistent,multiplayer) {
   const name=persistent?'persistent-v1':multiplayer?'multiplayer-v1':'creator-v1';
   if(!runtimeDigests.has(name))runtimeDigests.set(name,createHash('sha256').update(await readFile(new URL(`./runtime/${name}.js`,import.meta.url))).digest('hex'));
   return runtimeDigests.get(name);
+}
+
+async function isCanonicalSdkFile(path, text) {
+  if (!CANONICAL_SDKS.has(path) || typeof text !== "string") return false;
+  const key = "sdk:" + path;
+  if (!runtimeDigests.has(key)) {
+    runtimeDigests.set(key, createHash("sha256").update(await readFile(new URL(`./runtime/${path}`, import.meta.url))).digest("hex"));
+  }
+  return createHash("sha256").update(text).digest("hex") === runtimeDigests.get(key);
 }
 
 function metaContents(html, name) {
@@ -96,9 +106,13 @@ export async function checkBundle(files, { target_platform, game_type } = {}) {
     }
   }
 
-  const code = entries
-    .filter(([path]) => /\.(?:js|html)$/.test(path) && path !== "slop.js")
-    .map(([, text]) => String(text)).join("\n");
+  const authoredParts = [];
+  for (const [path, text] of entries) {
+    if (!/\.(?:js|html)$/.test(path) || path === "slop.js") continue;
+    if (await isCanonicalSdkFile(path, text)) continue;
+    authoredParts.push(String(text));
+  }
+  const code = authoredParts.join("\n");
   const rule = (pattern, message, hard = true) => {
     if (pattern.test(code)) (hard ? problems : warnings).push(message);
   };
